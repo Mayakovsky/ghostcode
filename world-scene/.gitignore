@@ -1,0 +1,7 @@
+node_modules/
+bin/
+*.zip
+.env
+
+# internal filming tools (OBS rig, autopilot): local only, never in this public repo
+tools/filming/
