@@ -8,7 +8,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { Match } from './match.ts'
-import { CONFIG, UNCONFIRMED, type Mode } from './config.ts'
+import { CONFIG, UNCONFIRMED, applyConfigJson, type Mode } from './config.ts'
 import { ParcelSet, nearestEmptyParcel } from './geo.ts'
 import { simSynth, tailWslSynth, sendSynthCommand, setSynthTransport } from './synthfeed.ts'
 import { BridgeHub, parseSync } from './bridge.ts'
@@ -24,6 +24,7 @@ import { HaloControl } from './halocontrol.ts'
 import { PRIVACY_NOTICE } from './privacy.ts'
 import { PulseCheck, type Row as PulseRow } from './pulsecheck.ts'
 import { parseStats, parseEvents, fetchJson } from './publicdata.ts'
+import { loadCover, freeSpot, groundAt } from './cover.ts'
 
 const PORT = Number(process.env.EMANATE_PORT ?? 8787)
 const HOST = process.env.EMANATE_HOST ?? '127.0.0.1' // behind Caddy keep 127.0.0.1
@@ -38,7 +39,11 @@ const blastLog: { x: number; y: number; z: number; at: number }[] = []
 const airborne = new Map<string, { x: number; y: number; z: number; at: number; since: number }>() // c29e: players in the air after a blast: the last position only, keyed by an id that is never published
 let callSeq = 0, callUntil = 0, callAt = { x: 0, y: 0, z: 0, radius: 10 }, lastLobbyBubble = false
 const CHECKS_PER_MIN = 20 // a Halo outside the game checks every 3 s
-const LOGDIR = path.join(ROOT, 'logs')
+// V0 World mode: a second server process (the World's) keeps its own data and logs: EMANATE_DATA_DIR / EMANATE_LOG_DIR (defaults ROOT/data and ROOT/logs, as before)
+const DATA_DIR = process.env.EMANATE_DATA_DIR ? path.resolve(process.env.EMANATE_DATA_DIR) : path.join(ROOT, 'data')
+const LOGDIR = process.env.EMANATE_LOG_DIR ? path.resolve(process.env.EMANATE_LOG_DIR) : path.join(ROOT, 'logs')
+// V0 World mode: EMANATE_CONFIG = a JSON object of settings merged into CONFIG at start (World scale, `bounds`); unset = the defaults. A bad value stops the start.
+if (process.env.EMANATE_CONFIG) console.log(JSON.stringify({ t: Date.now(), config: applyConfigJson(CONFIG, process.env.EMANATE_CONFIG) }))
 const AUDIO_DIR = path.join(ROOT, 'audio')
 const audioHits: { file: string; t: number }[] = [] // c30d: memory only, the last 300 audio file requests (file name and time; no address)
 fs.mkdirSync(LOGDIR, { recursive: true })
@@ -47,7 +52,7 @@ const LOGFILE = path.join(LOGDIR, 'telemetry.jsonl')
 function loadWorld(): World {
   const w = noWorld()
   try {
-    const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'built-parcels.json'), 'utf8'))
+    const j = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'built-parcels.json'), 'utf8'))
     const built: [number, number][] = []
     for (const [x, z, h] of j.parcels as [number, number, number][]) { built.push([x, z]); w.heights.set(x + ',' + z, h) }
     w.built = new ParcelSet(built)
@@ -57,7 +62,7 @@ function loadWorld(): World {
 }
 function loadSet(file: string): ParcelSet {
   try {
-    const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', file), 'utf8'))
+    const j = JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf8'))
     return new ParcelSet(j.parcels)
   } catch {
     return new ParcelSet([])
@@ -254,7 +259,7 @@ const MAX_PLAYERS = Number(process.env.EMANATE_MAX_PLAYERS ?? 64)
       if (url === '/admin' && req.method === 'POST') {
         switch (j?.cmd) {
           case 'mode': m.setMode(j.mode); break
-          case 'reset': m = makeMatch(j.mode ?? m.mode); break
+          case 'reset': m = makeMatch(j.mode ?? m.mode); worldHooks(m); break // c34: a fresh match keeps the World's free-spot and ground hooks
           case 'synth-level': m.synthLevel = Math.max(0, Math.min(3, Number(j.level) || 0)); brain.invalidateNav(); break // test control: the Synth's own power level
           case 'synth': m.setSynth({ x: j.x, y: j.y ?? 0, z: j.z }); break
           case 'deadzones': (m as any).d.deadZones = new ParcelSet(j.parcels ?? []); break // test: Zone has none deployed
@@ -350,10 +355,10 @@ const MAX_PLAYERS = Number(process.env.EMANATE_MAX_PLAYERS ?? 64)
   }
   // ---- the roaming Synth (entry portal, stage 1, no AI). EMANATE_SYNTH_ROAM=on; it runs while no match has players ----
   const roamOn = process.env.EMANATE_SYNTH_ROAM === 'on'
-  const memory = new Memory(path.join(ROOT, 'data', 'memory.json'))
+  const memory = new Memory(path.join(DATA_DIR, 'memory.json'))
   // c31 (privacy): the Synth keeps memory only for players who joined through the Halo. One-time purge of every stored record of someone who never joined; the rollback copy is made first (data/memory.json.pre-c31, never overwritten).
   const purgeNonJoined = () => {
-    const f = path.join(ROOT, 'data', 'memory.json'), bak = f + '.pre-c31'
+    const f = path.join(DATA_DIR, 'memory.json'), bak = f + '.pre-c31'
     if (fs.existsSync(f) && !fs.existsSync(bak)) fs.copyFileSync(f, bak)
     return memory.dropNonJoined()
   }
@@ -427,7 +432,26 @@ const MAX_PLAYERS = Number(process.env.EMANATE_MAX_PLAYERS ?? 64)
   let lastSynthLevel = -1
   let lastLevelSent = 0
   let lastRound = 0
-  const brain = new SynthBrain(Date.now, Math.random, undefined, loadWorld())
+  // c32: a World's cover map (EMANATE_COVER_FILE, from world-scene/tools/export-cover.ts) replaces the Genesis content maps for the Synth's hiding choices
+  const cover = loadCover(process.env.EMANATE_COVER_FILE)
+  if (process.env.EMANATE_COVER_FILE) console.log(JSON.stringify({ t: Date.now(), cover: cover ? { boxes: cover.boxes.length, half: cover.half, ground: cover.ground ? cover.ground.n + 'x' + cover.ground.n : 'flat' } : 'unreadable: not used' }))
+  const brain = new SynthBrain(Date.now, Math.random, undefined, cover ? noWorld() : loadWorld())
+  brain.cover = cover
+  /** the World's hooks on a match (at start and on every admin reset): c33 free spots out of the town's walls (48 m reaches out of the Map 4
+   *  lake, 70 x 62 m, in the cover as low boxes); c34 the terraces: every server-chosen spot stands on the ground there */
+  function worldHooks(match: Match) {
+    if (cover) match.freeSpot = (p) => freeSpot(cover, p, 48)
+    if (cover?.ground) match.groundAt = (p) => groundAt(cover, p)
+  }
+  worldHooks(m)
+  /** c34, a World with terraces: the Synth's client does not collide with the terrain, so no command may send it below the ground at its target
+   *  (the brain's walk goals carry y 0; a goal above the ground, a rooftop or a platform, keeps its own height) */
+  const liftToGround = <C extends object>(c: C): C => {
+    const g = m.groundAt, o = c as { x?: number; y?: number; z?: number }
+    if (!g || typeof o.x !== 'number' || typeof o.z !== 'number') return c
+    const ground = +g({ x: o.x, z: o.z }).toFixed(2)
+    return { ...c, y: typeof o.y === 'number' && o.y > ground ? o.y : ground }
+  }
   let lastBrainState = ''
   setInterval(() => {
     if (brain.state !== lastBrainState) {
@@ -442,11 +466,12 @@ const MAX_PLAYERS = Number(process.env.EMANATE_MAX_PLAYERS ?? 64)
     for (const id of pidIp.keys()) if (!m.players.has(id)) pidIp.delete(id) // forget players who left
     m.advance()
     // the basic Synth brain (opt-in): run, hide, wander, frozen when charged
-    if (aiOn && realSynth() && m.state === 'playing' && ++aiTick % 2 === 0) {
+    if (aiOn && realSynth() && m.state === 'playing' && !m.preBlast && ++aiTick % 2 === 0) { // c35: not between the lobby end and the blast (the Synth waits in the bubble)
       brain.level = m.synthLevelNow()
       const cmd = brain.step(m.synth, [...m.players.values()].map((p) => p.pos), m.synthStage())
       m.synthExposure = exposureFactor(brain.state === 'hide' && brain.insideBuilt, brain.cfg as any)
-      if (cmd) sendSynthCommand({ ...cmd, ...('x' in cmd && !('y' in cmd && (cmd as any).y !== undefined) ? { y: m.synth.y } : {}) }) // a goal's own height (a rooftop, a platform) must survive: it used to be overwritten with the Synth's current height
+      if (cmd && CONFIG.bounds && 'x' in cmd && 'z' in cmd) Object.assign(cmd, m.clampPos(cmd as unknown as { x: number; z: number })) // V0 World mode: the brain's goals stay inside the World
+      if (cmd) sendSynthCommand(liftToGround({ ...cmd, ...('x' in cmd && !('y' in cmd && (cmd as any).y !== undefined) ? { y: m.synth.y } : {}) })) // a goal's own height (a rooftop, a platform) must survive: it used to be overwritten with the Synth's current height. c34: on a World with terraces the Synth's client does not collide with the terrain, so a walk without its own height goes to the ground at its target
       if (aiOn && !cmd && brain.queue.length === 0) { /* nothing to send */ }
     }
     // tell the real Synth where it was moved to, and freeze it in Repair/Upgrade Mode
@@ -462,7 +487,7 @@ const MAX_PLAYERS = Number(process.env.EMANATE_MAX_PLAYERS ?? 64)
     const riftDelayMs = plans.length ? Math.max(...plans.map((p) => p.endMs)) + 1200 : 0 // the match's placement follows the last step by 1.2 s
     for (const t of m.synthTeleports.splice(0)) {
       brain.reset()
-      if (realSynth()) { const mv = { cmd: 'move', x: t.x, y: m.synth.y, z: t.z }; if (riftDelayMs) setTimeout(() => sendSynthCommand(mv as any), riftDelayMs).unref(); else sendSynthCommand(mv as any) }
+      if (realSynth()) { const mv = liftToGround({ cmd: 'move', x: t.x, y: m.synth.y, z: t.z }); if (riftDelayMs) setTimeout(() => sendSynthCommand(mv as any), riftDelayMs).unref(); else sendSynthCommand(mv as any) }
     }
     riftsNow.forEach((r, i) => {
       // the Rift at the trigger (see rift.ts): the halo draws the portal and the smoke column; the Synth walks into it and is gone

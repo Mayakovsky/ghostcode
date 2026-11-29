@@ -36,6 +36,7 @@ export class Match {
   // ---- round 12: the lobby ----
   lobbyEndsAt = 0
   bubble: { x: number; y: number; z: number; radius: number } | null = null
+  preBlast = false // c35 (Forces, video review 28 Nov): from the lobby end to the blast the Synth stands still in the bubble (the brain waits: server.ts) and the bubble stays up through the 3-2-1
   waiting = new Map<string, Player>() // arrived after the join timer ended: they wait for the next lobby
   synthSays: string[] = [] // lines for the Synth to say in chat (the server drains them)
   roundStart: number
@@ -107,6 +108,14 @@ export class Match {
    * not the old one), then every player is blasted into the sky, the Glimpse Signal fires at the new spot, and the round starts.
    */
   private blastStep(place: () => void) {
+    // c32 (Forces, World run 26 Nov): a 3-2-1 countdown before every blast; the halo shows "Go!" when the blast lands, with the crack
+    const n = Math.max(0, Math.min(10, Number(this.cfg.countdownSeconds) || 0))
+    if (n > 0) { this.broadcast({ ev: 'countdown', seconds: n }); this.after(n * 1000, () => this.blastNow(place)); return }
+    this.blastNow(place)
+  }
+  private blastNow(place: () => void) {
+    const lobbyStart = this.preBlast // c35: the game's first blast, straight from the lobby
+    this.preBlast = false
     this.bubble = null
     this.state = 'playing'
     this.script = []
@@ -116,6 +125,7 @@ export class Match {
     place() // 1. the new start position (also bumps the round when this is a round change)
     this.broadcast({ ev: 'blast', centre: this.cfg.blastCentre, cx: this.synth.x, cz: this.synth.z, radius: this.cfg.blastRadius, seed: Math.floor(this.d.rng() * 4294967295) }) // 2. the blast: every halo throws its wearer up
     this.broadcast({ ev: 'glimpse-signal', x: this.synth.x, y: this.synth.y, z: this.synth.z, seconds: this.round >= 3 ? this.cfg.glimpseSecondsLast : this.cfg.glimpseSeconds }) // 3. the signal at the new spot
+    if (lobbyStart) this.portalAtSynth(1) // c35: on "Go!" the bubble bursts and the blast fires together; only then PP1 opens where the Synth stood, it walks in and goes to its round start
     this.startRound(true) // 4. the round
   }
   /** the Synth's start position for a round: solo = near the player, otherwise around the group */
@@ -159,6 +169,8 @@ export class Match {
   }
   private openReplay(at: Vec) {
     const off = this.cfg.portalOffset, now = this.d.now()
+    const b = this.cfg.bounds
+    if (b) at = { ...at, x: Math.min(b.maxX - off, Math.max(b.minX + off, at.x)), z: Math.min(b.maxZ, Math.max(b.minZ, at.z)) } // both portals inside the World
     this.state = 'replay'
     this.replayPortals = { endsAt: now + this.cfg.replaySeconds * 1000, centre: { ...at }, hunters: { x: at.x - off, y: at.y, z: at.z }, helpers: { x: at.x + off, y: at.y, z: at.z }, sorted: false }
     this.note('replay-open', { seconds: this.cfg.replaySeconds })
@@ -233,6 +245,7 @@ export class Match {
   startLobby(at: Vec = this.synth) {
     const now = this.d.now()
     this.state = 'lobby'
+    this.preBlast = false
     this.clearWorldTraps() // c31: none inside the lobby bubble
     this.lobbyEndsAt = now + this.cfg.lobbySeconds * 1000
     this.bubble = { x: at.x, y: at.y, z: at.z, radius: this.cfg.bubbleRadius }
@@ -281,6 +294,11 @@ export class Match {
       this.finishChoices()
       if (mode === 'multiplayer') this.balanceSides()
       for (const p of inside) p.queue.push({ ev: 'lobby-end', mode, count: inside.length })
+      if (Number(this.cfg.countdownSeconds) > 0) { // c35 (the World): bubble up + Synth inside through the 3-2-1, then bubble burst + blast in one instant, then PP1 and the Synth leaves. Genesis (no countdown) keeps the c30 order below
+        this.preBlast = true
+        this.blastStep(() => { if (!this.cfg.teleportStart || mode === 'solo') this.placeForRound(); else { this.teleportGroup([...this.players.values()]); this.placeSynthAroundGroup() } })
+        return
+      }
       this.portalAtSynth(1)
       this.after(this.cfg.portalSeconds * 1000, () => this.blastStep(() => { if (!this.cfg.teleportStart || mode === 'solo') this.placeForRound(); else { this.teleportGroup([...this.players.values()]); this.placeSynthAroundGroup() } }))
       return
@@ -306,10 +324,11 @@ export class Match {
     let start = { x: c.x + Math.cos(a) * r, z: c.z + Math.sin(a) * r }
     const open = this.d.emptyParcelFinder?.(start.x, start.z)
     if (open) start = { x: open.x, z: open.z }
+    start = this.clampPos(start)
     const ring = this.cfg.teleportRingMetres
     group.forEach((p, i) => {
       const k = (i / group.length) * Math.PI * 2
-      const dest = { x: start.x + Math.cos(k) * ring, y: this.cfg.teleportDropMetres, z: start.z + Math.sin(k) * ring }
+      const dest = this.clampPos({ x: start.x + Math.cos(k) * ring, y: this.cfg.teleportDropMetres, z: start.z + Math.sin(k) * ring }, this.cfg.teleportDropMetres)
       if (this.teleportPlayer(p.id, dest, 'start')) p.pos = { x: dest.x, y: dest.y, z: dest.z }
     })
     this.note('teleport-start', { count: group.length, metres: Math.round(Math.hypot(start.x - c.x, start.z - c.z)) })
@@ -321,12 +340,30 @@ export class Match {
     const c = { x: ps.reduce((a, p) => a + p.pos.x, 0) / ps.length, y: ps[0]!.pos.y, z: ps.reduce((a, p) => a + p.pos.z, 0) / ps.length }
     const a = this.d.rng() * Math.PI * 2
     const r = this.cfg.coopSynthMin + this.d.rng() * (this.cfg.coopSynthMax - this.cfg.coopSynthMin)
-    this.synth = { x: c.x + Math.cos(a) * r, y: c.y, z: c.z + Math.sin(a) * r }
+    this.synth = this.clampPos({ x: c.x + Math.cos(a) * r, y: c.y, z: c.z + Math.sin(a) * r })
     this.synthSeenAt = this.d.now()
     this.synthTeleports.push({ x: this.synth.x, z: this.synth.z })
     this.held = { pos: { ...this.synth }, until: this.d.now() + 3000 }
     this.note('synth-placed-around-group', { r: Math.round(r) })
   }
+
+  /** V0 World mode: a server-chosen spot clamped inside cfg.bounds (unchanged when bounds is null, i.e. Genesis City). c34: on a World with
+   *  terrain (groundAt set) its y becomes the ground there plus `lift` (a teleport's drop height), whatever y it came with */
+  clampPos<T extends { x: number; z: number }>(p: T, lift = 0): T {
+    const b = this.cfg.bounds
+    if (!b) return p
+    let q = { ...p, x: Math.min(b.maxX, Math.max(b.minX, p.x)), z: Math.min(b.maxZ, Math.max(b.minZ, p.z)) }
+    if (this.freeSpot) {
+      const f = this.freeSpot(q) // c33: never inside a wall, a stair or a terrace of the World's town
+      q = { ...q, x: Math.min(b.maxX, Math.max(b.minX, f.x)), z: Math.min(b.maxZ, Math.max(b.minZ, f.z)) }
+    }
+    if (this.groundAt && 'y' in q) (q as { y: number }).y = +(this.groundAt(q) + lift).toFixed(2)
+    return q
+  }
+  /** c33, World mode: moves a server-chosen ground spot out of anything solid (set from the cover map; null in Genesis City) */
+  freeSpot: ((p: { x: number; z: number }) => { x: number; z: number }) | null = null
+  /** c34, World mode with terraces: the ground's height at a point (from the cover map's height grid; null in Genesis City and on a flat World) */
+  groundAt: ((p: { x: number; z: number }) => number) | null = null
 
   setMode(mode: Mode) {
     this.mode = mode
@@ -450,7 +487,7 @@ export class Match {
   teleportSynthWithin(radius: number, around: Vec = this.synth) {
     const a = this.d.rng() * Math.PI * 2
     const r = radius * Math.sqrt(this.d.rng())
-    this.synth = { x: around.x + Math.cos(a) * r, y: around.y, z: around.z + Math.sin(a) * r }
+    this.synth = this.clampPos({ x: around.x + Math.cos(a) * r, y: around.y, z: around.z + Math.sin(a) * r })
     this.synthSeenAt = this.d.now()
     this.note('synth-teleport', { x: this.synth.x, z: this.synth.z })
     // the Synth process is told by the server's feed layer via this event
@@ -464,7 +501,7 @@ export class Match {
   held: { pos: Vec; until: number } | null = null
   placeSynthNear(pos: Vec, dist: number) {
     const a = this.d.rng() * Math.PI * 2
-    this.synth = { x: pos.x + Math.cos(a) * dist, y: pos.y, z: pos.z + Math.sin(a) * dist }
+    this.synth = this.clampPos({ x: pos.x + Math.cos(a) * dist, y: pos.y, z: pos.z + Math.sin(a) * dist })
     this.synthSeenAt = this.d.now()
     this.synthTeleports.push({ x: this.synth.x, z: this.synth.z })
     this.held = { pos: { ...this.synth }, until: this.d.now() + 3000 }
@@ -507,6 +544,7 @@ export class Match {
       this.lobbyStep(now)
       return
     }
+    if (this.preBlast) return // c35: the 3-2-1 after the lobby: no round clock, drops or charge until the blast
     this.drops = this.drops.filter((p) => now < p.expires)
     if (this.state === 'replay') { this.replayStep(now); return }
     if (this.state === 'ending') return // the winner's portal and the Storm: the script moves it on
@@ -597,6 +635,7 @@ export class Match {
   }
 
   private contact(p: Player, now: number) {
+    if (this.preBlast) return // c35: standing next to the Synth in the bubble during the 3-2-1 is not a touch
     if (this.pendingAdvance) return // the Synth is frozen after a completed Charge
     const c = this.charge
     this.note('contact', { id: p.id, stage: c.stage })
@@ -758,7 +797,7 @@ export class Match {
     this.endgame = { kind, x: nearest.x, z: nearest.z, winner: this.mode === 'multiplayer' ? winner : 'players', firstArrival: null, resolved: false }
     this.broadcast({ ev: 'endgame', kind, x: nearest.x, z: nearest.z })
     this.note('endgame', { kind, x: nearest.x, z: nearest.z })
-    this.rifts.push({ kind: kind === 'escape' ? 'helper-ending' : 'hunter-ending', at: { x: nearest.x, y: 0, z: nearest.z } })
+    this.rifts.push({ kind: kind === 'escape' ? 'helper-ending' : 'hunter-ending', at: { x: nearest.x, y: this.groundAt ? +this.groundAt(nearest).toFixed(2) : 0, z: nearest.z } })
   }
 
   // endgame arrival rule (UNCONFIRMED): majority of the side present, or anyone present once 30 s have passed since the first arrival
@@ -798,7 +837,7 @@ export class Match {
     this.dropsMade = 0
     const [lo, hi] = this.cfg.dropSpawnMinMax, now = this.d.now()
     const total = Math.max(0, Math.floor(this.cfg.maxDrops))
-    const ring = () => { const a = this.d.rng() * Math.PI * 2, r = lo + this.d.rng() * (hi - lo); return { x: this.synth.x + Math.cos(a) * r, y: this.synth.y, z: this.synth.z + Math.sin(a) * r } }
+    const ring = () => { const a = this.d.rng() * Math.PI * 2, r = lo + this.d.rng() * (hi - lo); return this.clampPos({ x: this.synth.x + Math.cos(a) * r, y: this.synth.y, z: this.synth.z + Math.sin(a) * r }) }
     for (let i = 0; i < total; i++) {
       const pos = ring()
       const kind: DropKind = this.round <= this.cfg.haloBoostMaxRound && this.d.rng() < 0.6 ? 'boost' : 'plume'
@@ -821,7 +860,7 @@ export class Match {
     for (let i = 0; i < want; i++) {
       for (let tries = 0; tries < 40; tries++) {
         const a = this.d.rng() * Math.PI * 2, r = lo + this.d.rng() * (hi - lo)
-        const pos = { x: this.synth.x + Math.cos(a) * r, y: this.synth.y, z: this.synth.z + Math.sin(a) * r }
+        const pos = this.clampPos({ x: this.synth.x + Math.cos(a) * r, y: this.synth.y, z: this.synth.z + Math.sin(a) * r })
         if (avoid.some((o) => dist2d(o.at, pos) < o.r)) continue
         this.traps.push({ id: this.nextId++, owner: 'server', pos, born: now, expires: now + (this.cfg.roundSeconds + 60) * 1000, exempt: new Set() })
         avoid.push({ at: pos, r: clear }); placed++
@@ -840,7 +879,7 @@ export class Match {
     const a = this.d.rng() * Math.PI * 2
     const r = lo + this.d.rng() * (hi - lo)
     const kind: DropKind = this.round <= this.cfg.haloBoostMaxRound && this.d.rng() < 0.6 ? 'boost' : 'plume'
-    this.drops.push({ id: this.nextId++, kind, pos: { x: this.synth.x + Math.cos(a) * r, y: this.synth.y, z: this.synth.z + Math.sin(a) * r }, expires: now + this.cfg.dropExpirySeconds * 1000 })
+    this.drops.push({ id: this.nextId++, kind, pos: this.clampPos({ x: this.synth.x + Math.cos(a) * r, y: this.synth.y, z: this.synth.z + Math.sin(a) * r }), expires: now + this.cfg.dropExpirySeconds * 1000 })
     this.note('drop', { kind })
   }
   addDrop(kind: DropKind, pos: Vec) {

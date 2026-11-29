@@ -6,6 +6,7 @@ import { ParcelSet, PARCEL, type Vec } from './geo.ts'
 import { canFly, pickFlightTarget, type FlightTarget } from './flybrain.ts'
 import { StyleTracker, styleOverrides, type HunterStyle } from './style.ts'
 import { pickHidingSpot, scoreCandidate, sampleCandidates, mustMoveOn, shouldGlideEscape, type HideCfg } from './hiding.ts'
+import { coverTerms, lineBlocked, type CoverMap } from './cover.ts'
 
 export const SYNTH_CONFIG = {
   nearRadius: 45, // m: a player this close makes the Synth run ("run when the player is near")
@@ -56,6 +57,18 @@ export const SYNTH_CONFIG = {
   flyRoofMinRel: 5,
   flySkyHeight: 40,
   flyRoofShare: 1.0, // roofs first (hover targets are only valid where the air above the spot is clear; the client refuses a blocked column and the brain runs instead)
+  // c32 (Forces, World run 26 Nov): the World's cover map (cover.ts; null in Genesis). A hiding spot the chaser cannot see scores coverWeight, one tucked against
+  // cover (within coverHugMetres) up to coverHugWeight, one within edgeMetres of the World's edge loses up to edgeWeight (a corner is a trap). A hidden spot may be
+  // nearer (coverNearFactor of the run budget, like a high spot). While it hides, a chaser within exposedRadius with a clear line of sight (for exposedAfterSeconds)
+  // makes it move on before it is caught out in the open.
+  coverWeight: 4,
+  coverHugWeight: 1.5,
+  coverHugMetres: 3,
+  edgeWeight: 3,
+  edgeMetres: 16,
+  coverNearFactor: 0.4,
+  exposedRadius: 30,
+  exposedAfterSeconds: 2,
   adaptToPlayerStyle: false // round 14: when on, it reads the chaser's path (style.ts) and switches terrain, height and run/hide pattern for a methodical or a chaotic hunter. Default off
 }
 
@@ -98,6 +111,7 @@ export class SynthBrain {
   queue: Cmd[] = []
   hiddenSince = 0
   insideBuilt = false
+  cover: CoverMap | null = null // c32: the World's cover map (null in Genesis)
   // navigation (only used when the server has the Synth navigation on)
   navUse = false
   navSpots: NavSpot[] = []
@@ -244,12 +258,13 @@ export class SynthBrain {
       // the slider means how far it flees: a spot's fit to the run budget (best near 95% of it) is part of its score, so the run stays near the slider while a much
       // better high/low match can still win from a bit nearer. Nothing above the floor: the run ends where the budget does, as before.
       // a ground spot must be near the top of the run budget (80%); a high spot (3 m or more above the ground) may be nearer (40%), since high spots are few and wanted
-      const cands = usable.filter((p) => dist(p) >= budget * (p.rel >= 3 ? 0.4 : 0.8)).map((p) => ({ x: p.x, z: p.z, y: (p.rel / this.cfg.highScaleMetres) * 40, absY: p.y }))
+      const cover = this.cover
+      const cands = usable.filter((p) => dist(p) >= budget * (p.rel >= 3 || (cover && lineBlocked(cover, from, p)) ? (cover ? this.cfg.coverNearFactor : 0.4) : 0.8)).map((p) => ({ x: p.x, z: p.z, y: (p.rel / this.cfg.highScaleMetres) * 40, absY: p.y }))
       let best: (typeof cands)[number] | null = null
       let bestScore = -Infinity
       for (const c of cands) {
         const fit = Math.max(0, 1 - Math.abs(Math.hypot(c.x - synth.x, c.z - synth.z) / budget - 0.95) / 0.45)
-        const sc = scoreCandidate(c, synth, from, this.world.built, this.eff() as HideCfg) + this.cfg.runFitWeight * fit
+        const sc = scoreCandidate(c, synth, from, this.world.built, this.eff() as HideCfg) + this.cfg.runFitWeight * fit + (cover ? coverTerms(cover, { x: c.x, y: c.absY, z: c.z }, from, this.cfg).score : 0)
         if (sc > bestScore) { bestScore = sc; best = c }
       }
       if (best) {
@@ -281,6 +296,18 @@ export class SynthBrain {
     const rx = dx * Math.cos(a) - dz * Math.sin(a)
     const rz = dx * Math.sin(a) + dz * Math.cos(a)
     const dist = 30 + this.rng() * 20
+    if (this.cover) { // c32: in a World, the plain run also keeps off the edge and ends behind cover when it can (seven headings around "away")
+      const cover = this.cover
+      let best = { x: synth.x + rx * dist, z: synth.z + rz * dist }, bs = -Infinity
+      for (let k = -3; k <= 3; k++) {
+        const b = Math.atan2(dz, dx) + (k * Math.PI) / 6
+        const lim = cover.half - 4
+        const t = { x: Math.max(-lim, Math.min(lim, synth.x + Math.cos(b) * dist)), z: Math.max(-lim, Math.min(lim, synth.z + Math.sin(b) * dist)) }
+        const sc = coverTerms(cover, t, from, this.cfg).score + Math.min(1, Math.hypot(t.x - from.x, t.z - from.z) / 60) * 2
+        if (sc > bs) { bs = sc; best = t }
+      }
+      return best
+    }
     return { x: synth.x + rx * dist, z: synth.z + rz * dist }
   }
 
@@ -534,6 +561,11 @@ export class SynthBrain {
       case 'hide': {
         // discovered: a player right on top of it breaks cover
         if (near && near.d < c.discoveredRadius) return this.startFlee(synth, near.p, now, go)
+        // c32: seen: a chaser closing in with a clear line of sight moves it on (to the next spot behind cover) before it is caught in the open
+        if (this.cover && near && near.d < c.exposedRadius && now - this.hiddenSince > c.exposedAfterSeconds * 1000 && !lineBlocked(this.cover, near.p, synth)) {
+          this.glideLog.push({ t: now, what: 'exposed', detail: { d: Math.round(near.d) } })
+          return this.startFlee(synth, near.p, now, go)
+        }
         this.insideBuilt = this.builtAt(synth)
         // energy limit: it may stay hidden inside a built parcel only so long, then it must move on
         if (mustMoveOn((now - this.hiddenSince) / 1000, this.insideBuilt, c as HideCfg)) this.hideUntil = now

@@ -74,6 +74,7 @@ export const CONFIG = {
   // ---- c30 (Directive V): the new game sequence (Plasma Portals, blast at every round start, the Glimpse Signal, the replay portals). Off here so the older tests keep their meaning; the live server turns it on (EMANATE_CINEMATICS, default on) ----
   cinematics: false,
   cineFx: false, // c30b (Directive W): the three cinematic effects (Strike E8, Aurora E9, Storm E10) are switched off; their recipes stay in the Halo; set true (round-config) to bring them back for a redesign
+  countdownSeconds: 0, // c32: a 3-2-1 countdown before every blast (game start, round change, replay start); 0 = none (Genesis), the World sets 3
   portalSeconds: 4, // PP1 / PP2 stand this long before the Synth is gone and the cinematic or blast follows
   strikeSeconds: 2, // E8 (after round 1) plays this long, then the blast
   auroraSeconds: 20, // E9 (after round 2) plays alongside the blast
@@ -88,6 +89,7 @@ export const CONFIG = {
   portalOffset: 6, // m: each replay portal stands this far from the middle (side by side)
   portalJoinRadius: 3, // m: walking this close to a replay portal picks that faction
   maxDrops: 6, // c30: drops a round creates (all at the round start, shown until collected); the halo draws at most this many. c31: upgrades only (boost or signal flare); the world traps are roundTraps, on top
+  bounds: null as null | { minX: number; maxX: number; minZ: number; maxZ: number }, // V0 World mode: every server-chosen spot (the Synth's starts and teleports, drops, world traps, replay portals, group teleports, the Synth brain's goals) is clamped inside this box (world metres). null = Genesis City, no clamp (the default; the World server sets it through EMANATE_CONFIG)
   roundTraps: 6 // c31 (Forces, mail c67a4eaa): six armed Discharge Traps placed in the world each round BESIDE the maxDrops upgrade drops (0..12), spread on the drop ring away from the Synth's start, the lobby bubble, each other and the drops; removed at the ending and at a lobby. Every Halo draws them as traps; anyone within trapRadius (the Synth included) loses one level for trapSeconds; one use each. 0 = none
 }
 
@@ -102,3 +104,25 @@ export const UNCONFIRMED = [
   'roundFailResetsRoundTimer = false (a failed charge resets the charge, not the 20 min clock)',
   'finalCinematicAfterReplays = 3 completed rounds played from the replay menu (counts completed rounds, in any combination)'
 ]
+
+/** V0 World mode: merge a JSON object of settings (the EMANATE_CONFIG env) into a config. Only known keys, each of the same type as the default
+ *  (`bounds` takes null or {minX,maxX,minZ,maxZ} with min < max); anything else throws, so a typo never starts a server on a silent default. Returns the keys applied. */
+export function applyConfigJson(cfg: typeof CONFIG, json: string): string[] {
+  const j = JSON.parse(json)
+  if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('EMANATE_CONFIG must be a JSON object')
+  const target = cfg as Record<string, unknown>
+  for (const [k, v] of Object.entries(j)) {
+    if (!(k in target)) throw new Error('EMANATE_CONFIG: unknown setting ' + k)
+    const cur = target[k]
+    if (k === 'bounds') {
+      if (v !== null) {
+        const b = v as Record<string, unknown>
+        const ok = b && typeof b === 'object' && ['minX', 'maxX', 'minZ', 'maxZ'].every((n) => typeof b[n] === 'number' && Number.isFinite(b[n])) && (b.minX as number) < (b.maxX as number) && (b.minZ as number) < (b.maxZ as number)
+        if (!ok) throw new Error('EMANATE_CONFIG: bounds must be null or {minX,maxX,minZ,maxZ} with min < max')
+      }
+    } else if (typeof cur === 'function') throw new Error('EMANATE_CONFIG: ' + k + ' cannot be set')
+    else if (Array.isArray(cur) ? !Array.isArray(v) : typeof v !== typeof cur || (typeof v === 'number' && !Number.isFinite(v))) throw new Error('EMANATE_CONFIG: ' + k + ' has the wrong type')
+  }
+  Object.assign(target, j)
+  return Object.keys(j)
+}
