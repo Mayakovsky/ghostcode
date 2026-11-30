@@ -1,5 +1,5 @@
 import fs from 'node:fs'; import path from 'node:path'
-const PACKS = 'C:/Users/kidco/dev/vendor/asset-packs/packs'
+const PACKS = process.env.ASSET_PACKS ?? '../../vendor/asset-packs/packs'
 for (const n of process.argv.slice(2)) {
   const [p, a] = n.split(':'); const dir = path.join(PACKS, p!, 'assets', a!)
   const src = /\{assetPath\}\/([^"]+)/.exec(fs.readFileSync(path.join(dir, 'composite.json'), 'utf8'))![1]!
