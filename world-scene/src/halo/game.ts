@@ -12,7 +12,7 @@ import { skyUpdate, skyText, skyStart } from './sky'
 import { openDialog, closeDialog, setDialogClock, dialog } from './dialog'
 import { planParticles } from './particleplan'
 import { ParticleFx, playLib, Arrows, Plumes, ChargeArcs, DropMarkers, TrapMarkers, BubbleFx, TestMarkers, DistanceMarkers, MARKER_COLOR_NAMES, MARKER_DISTANCES, initSounds, playSlot, playSlotFor, stopSlot, setOnSound, playSound, soundsUpdate, setRemoteAudio, audioStats, slotSource } from './fx'
-import { consent, optOut, paused, setPaused, leaseValid, bare, bareFx, grantConsent, doOptOut } from './net'
+import { consent, optOut, paused, setPaused, leaseValid, bare, bareFx, grantConsent, doOptOut, filmFx } from './net'
 import { idle, setIdle, refetchSettings, cmdQueue, settingsInfo, refusedNote, emit, netUpdate, sendGameEvent, serverState, serverUp, lastErr, netStatus, lastGameError, manifestUpdate, manifestInfo } from './net'
 import { cueKeyFor } from './uiplan'
 import { FXS, TICK, LOOK, applyRemote, feature, say, PROTOCOL_VERSION, FINAL_NO_TEST_POWERS } from './settings'
@@ -223,6 +223,16 @@ export function powersAllowed(): boolean {
 const joinedAndLeased = () => consent && !optOut && !paused && leaseValid()
 const matchState = (): string => (mode === 'server' ? String(serverState?.match?.state ?? '') : '')
 let gateDbg = ''
+const FILM_OWNER = '0xc1921b07527832e7453b6fd465ea664723cfee32' // hiddenforces.dcl.eth owner (as camera.ts)
+let filmOwnerKnown: boolean | null = null
+function filmOwner(): boolean {
+  if (filmOwnerKnown !== null) return filmOwnerKnown
+  const id = PlayerIdentityData.getOrNull(engine.PlayerEntity)
+  if (!id?.address) return false
+  filmOwnerKnown = id.address.toLowerCase() === FILM_OWNER
+  return filmOwnerKnown
+}
+let filmCaption = false // "Press E" on screen from the bubble moment to Go! (film mode only)
 export const gateInfo = () => gateDbg
 function gateUpdate(dt: number, world: Vec) {
   const ctrl = inputSystem.isPressed(InputAction.IA_WALK)
@@ -237,6 +247,8 @@ function gateUpdate(dt: number, world: Vec) {
     if (rethrowHold >= 1.5 && clock >= rethrowReady) { rethrowHold = 0; rethrowReady = clock + Math.max(1, BLAST.rethrowCooldown); startBlast({ ...(lastBlastCmd ?? {}), centre: lastBlastCmd?.centre ?? 'self', seed: Math.floor(Math.random() * 4294967295), rethrow: true }) }
   } else rethrowHold = 0
   if (optOut || consent) { joinHold = 0; return }
+  // FILM MODE (video shot 6, World only, Desk 73604f97): while the server's film flag is armed, the World OWNER's own avatar joins by walking within its radius of the Synth (no E hold). Nobody else's
+  if (filmFx && filmFx.phase === 'armed' && filmOwner() && Math.hypot(world.x - filmFx.x, world.z - filmFx.z) <= filmFx.r) { grantConsent(); joinHold = 0; note('film: joined at the Synth'); return }
   const b = bare.bubble
   const inP = !!portal && Math.hypot(world.x - toWorld(portal.at).x, world.z - toWorld(portal.at).z) <= portal.radius
   const rp = bareFx.replay // c30: a wearer who never joined holds E inside a replay portal to join (a joined wearer needs nothing: standing in a portal is their pick)
@@ -397,7 +409,7 @@ export function gameUpdate(dt: number, me: Vec, speed: number, airborne: boolean
   // c32 (Forces, World run 26 Nov): no charge arcs or charge sounds in the lobby (or the ending): only while a round is being played
   const roundLive = mode !== 'server' || (matchState() === 'playing' && !serverState?.bubble)
   const sp = roundLive ? synthPos() ?? nearest(world, testSynths())?.target.pos ?? null : null
-  if (contactFx && (clock >= contactFx.until || !roundLive)) contactFx = null
+  if (contactFx && (clock >= contactFx.until || (!roundLive && !filmFx))) contactFx = null // film mode: the Charge effect plays in its lobby
   // charging effect: within 5 m of the Synth, or for 1.5 s after the server reports a contact there (a contact can end the round at once)
   arcs.update(dt, world, contactFx ? contactFx.pos : sp, contactFx ? contactFx.stage : mode === 'server' ? serverState?.synth?.stage ?? 'free' : 'free', clock)
   if ((sp && dist(world, sp) <= RULES.chargeRadius) || contactFx) {
@@ -561,10 +573,11 @@ function syncBubble(dt: number, me: Vec, world: Vec) {
     const at = toLocal({ x: b.x, y: b.y, z: b.z })
     lastBubble = { at, radius: b.radius }
     bubbleFx.show(clock, at, b.radius, !!b.you)
+    if (filmFx && b.you) filmCaption = true
     lobbyNote = b.leftMs > 0 ? `LOBBY: ${b.inside} inside, ${Math.ceil(b.leftMs / 1000)} s left${b.you ? ' (you are in)' : ' (step into the bubble)'}` : '' // c35: the timer is over: the bubble stays up through the 3-2-1, the countdown speaks
     shown = true
   }
-  if (!shown) { bubbleFx.hide(); if (lobbyNote.startsWith('LOBBY:')) lobbyNote = '' } // c30d: the lobby line goes with the bubble (it lingered into round 1)
+  if (!shown) { filmCaption = false; bubbleFx.hide(); if (lobbyNote.startsWith('LOBBY:')) lobbyNote = '' } // c30d: the lobby line goes with the bubble (it lingered into round 1)
 }
 
 // ---- trace reports: each goes to the console log and (with the server up) to the server's log ----
@@ -887,7 +900,7 @@ function syncPlumes(me: Vec) {
 function handleServerEvent(ev: any) {
   emit('server-event', ev)
   switch (ev.ev) {
-    case 'contact': contactFx = { pos: { x: ev.x, y: ev.y, z: ev.z }, until: clock + 1.5, stage: ev.stage === 'free' ? 'reset' : ev.stage }; break
+    case 'contact': contactFx = { pos: { x: ev.x, y: ev.y, z: ev.z }, until: clock + Math.max(0.5, Math.min(5, num2(ev.seconds, 1.5))), stage: ev.stage === 'free' ? 'reset' : ev.stage }; break
     case 'warn5': playSlot('warn.five_minutes'); note('5 minutes left in the round'); break
     case 'round-start': lobbyNote = ''; cue('round-start'); budget.refill(); note(say('roundStart', { round: ev.round })); playSlot('round.start'); break
     case 'round-complete': note(`round ${ev.round} complete (${ev.side})`); playSlot('round.complete'); break // c30d: its sound again (Forces's list: a round is won) // c30: the cinematics are their own events (portal, strike, aurora, blast)
@@ -913,7 +926,7 @@ function handleServerEvent(ev: any) {
     case 'lobby-wait': lobbyNote = 'waiting for the next lobby'; note('the game started without you: you wait for the next lobby'); break
     case 'teleport': serverTeleport(ev); break
     case 'countdown': countdownUntil = clock + Math.max(1, Math.min(10, num2(ev.seconds, 3))); countdownShown = 0; break // c32: 3-2-1 before the blast
-    case 'blast': if (countdownUntil > 0) { countdownUntil = 0; goUntil = clock + 1.2 } runCommand({ ...ev, c: 'blast', mix: 1 }); break // c32: "Go!" lands with the blast and its crack
+    case 'blast': filmCaption = false; if (countdownUntil > 0) { countdownUntil = 0; goUntil = clock + 1.2 } runCommand({ ...ev, c: 'blast', mix: 1 }); break // c32: "Go!" lands with the blast and its crack
     case 'toss': runCommand({ c: 'lift', altitude: Number(ev.altitude) || 100 }); traceReport('toss-event', { round: ev.round, altitude: ev.altitude }); break
     case 'trap-hit': playSlot('halo.discharge.trigger', evPos(ev) ?? curMe); note(ev.synth ? 'Discharge Trap hit the Synth' : 'Discharge Trap went off'); emit('trap-hit', { x: ev.x, z: ev.z, synth: ev.synth, players: ev.players }); break
     case 'double-agent': note('you were recruited as a double agent'); playSlot('role.double_agent'); break
@@ -1089,6 +1102,7 @@ export function hudOverlay() {
     active: idle ? '' : feature('activeLine') ? say('activeLine') : '',
     msg: idle ? (refusedNote || say('idle')) : hudMsg && clock < hudMsg.until ? hudMsg.text : '',
     prompt: '',
+    caption: !idle && filmCaption ? 'Press E' : '', // film mode only
     count: idle ? '' : goUntil > clock ? 'Go!' : countdownUntil > 0 ? String(countdownShown || '') : '',
     flash: !idle && flashUntil > clock ? Math.max(0, Math.min(1, ((flashUntil - clock) / Math.max(0.05, BLAST.flashSeconds)) * BLAST.flashStrength)) : 0,
     info: settingsInfo()

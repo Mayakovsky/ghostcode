@@ -107,11 +107,12 @@ const MAX_PLAYERS = Number(process.env.EMANATE_MAX_PLAYERS ?? 64)
     const call = CONFIG.callsEnabled && now < callUntil ? { seq: callSeq, x: callAt.x, y: callAt.y, z: callAt.z, radius: callAt.radius, left: Math.round((callUntil - now) / 1000), far: CONFIG.callMinFarMetres } : null
     const trails = [...airborne.values()].filter((a) => now - a.at < 1500 && now - a.since < 60000).slice(0, 12).map((a) => ({ x: +a.x.toFixed(1), y: +a.y.toFixed(1), z: +a.z.toFixed(1) })) // positions only: no name, no address
     const replay = m.replayPublic() // c30: the two replay portals, for every halo (a wearer who never joined sees them too and joins by holding E in one)
-    return { blasts, call, trails, replay }
+    const film = m.filmPublic() // FILM MODE (video shot 6): the Synth's spot and the trigger radius, no player data; null unless an admin armed it
+    return { blasts, call, trails, replay, ...(film ? { film } : {}) }
   }
   setInterval(() => { // c27: a lobby start is the player asking the Synth to play; if enough Halos are about, the call goes out (once per lobby)
     const has = !!m.bubble
-    if (has && !lastLobbyBubble && CONFIG.callsEnabled && playersAvailable() >= CONFIG.callThreshold) { callSeq++; callUntil = Date.now() + CONFIG.callSeconds * 1000; callAt = { x: m.bubble!.x, y: m.bubble!.y, z: m.bubble!.z, radius: m.bubble!.radius } }
+    if (has && !lastLobbyBubble && !m.film && CONFIG.callsEnabled && playersAvailable() >= CONFIG.callThreshold) { callSeq++; callUntil = Date.now() + CONFIG.callSeconds * 1000; callAt = { x: m.bubble!.x, y: m.bubble!.y, z: m.bubble!.z, radius: m.bubble!.radius } }
     lastLobbyBubble = has
   }, 1000).unref()
   let synthSource = 'none'
@@ -274,7 +275,15 @@ const MAX_PLAYERS = Number(process.env.EMANATE_MAX_PLAYERS ?? 64)
             halo.forget(a)
             return reply({ ok: true, removed: { live, ...memory.forget(a), probeLines: forgetInProbes(path.join(LOGDIR, 'halo-probes.jsonl'), a) } })
           }
-          case 'synth-cmd': sendSynthCommand(j.command ?? {}); break // test control: a raw command for the real Synth (through the bridge queue when the Synth is remote)
+          case 'synth-cmd': { const c = j.command ?? {}; sendSynthCommand(c.cmd === 'move' && typeof c.x === 'number' && typeof c.z === 'number' && m.groundAt ? liftToGround({ ...c, y: undefined }) : c); break } // c36 (Desk c6fde681): a move snaps to the ground grid, never a raw y
+          case 'synth-near': { // c36: the Synth to a joined player's ground spot, offset dx,dz m (Forces's ground height where he stands)
+            const p = j.pid ? m.players.get(String(j.pid)) : [...m.players.values()][0]
+            if (!p) return reply({ ok: false, error: 'no joined player' }, 400)
+            const at = m.clampPos({ x: p.pos.x + (Number(j.dx) || 0), y: 0, z: p.pos.z + (Number(j.dz) || 0) })
+            const mv = liftToGround({ cmd: 'move', x: at.x, z: at.z } as { cmd: string; x: number; z: number; y?: number })
+            sendSynthCommand(mv as any)
+            return reply({ ok: true, move: mv, player: p.pos })
+          } // test control: a raw command for the real Synth (through the bridge queue when the Synth is remote)
           case 'halo-settings': { // round 23: override the halo's tunables ({set:{power:{runSpeed:18}}}), or {reset:true}
             if (j.reset) halo.reset()
             return reply({ ok: true, accepted: halo.set(j.set), sv: halo.sv, overrides: halo.overrides })
@@ -293,9 +302,11 @@ const MAX_PLAYERS = Number(process.env.EMANATE_MAX_PLAYERS ?? 64)
             const plain = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v !== 'function'))
             return reply({ ok: true, running: plain(m.cfg as any), next: plain(CONFIG as any) })
           }
+          case 'film': if (j.on === false || j.on === 0) { if (m.film) m.startLobby() } else m.armFilm(j); return reply({ ok: true, film: m.film }) // FILM MODE (video shot 6): {on:1, radius, delay, blastRadius, fxSeconds} arms it at the Synth's spot; {on:0} back to a normal lobby
+          case 'set-round': { if (m.state !== 'playing') return reply({ ok: false, error: 'not playing (state ' + m.state + ')' }, 400); m.round = Math.max(1, Math.min(3, Math.floor(Number(j.round) || 1))); m.broadcast({ ev: 'round-start', round: m.round }); return reply({ ok: true, round: m.round }) } // c36 (video shoot): the power tier follows the round (1 sprint, 2 jump, 3 fly)
           case 'end-match': (m as any).finish(j.winner ?? 'hunters'); break // test: jump to the Ending so the replay menu can be reached
           case 'roam-config': Object.assign(roam.cfg, j.config ?? {}); break
-          case 'teleport': for (const p of [...m.players.values()]) if (!j.pid || p.id === j.pid) m.teleportPlayer(p.id, { x: j.x, y: j.y ?? 0, z: j.z }, String(j.tag ?? 'admin')); break // test: ask the halo for one movePlayerTo
+          case 'teleport': for (const p of [...m.players.values()]) if (!j.pid || p.id === j.pid) m.teleportPlayer(p.id, m.groundAt ? m.clampPos({ x: Number(j.x), y: 0, z: Number(j.z) }, 1.5) : { x: j.x, y: j.y ?? 0, z: j.z }, String(j.tag ?? 'admin')); break // c36: on a World with terrain the drop is the ground grid + 1.5 m, never a raw y // test: ask the halo for one movePlayerTo
           case 'call': { // admin test control (c27m N1): post the call at the current lobby bubble (or x,z) without waiting for the lobby-start edge or the player estimate; the real trigger is unchanged
             const bb = m.bubble
             const x = Number.isFinite(j.x) ? Number(j.x) : bb?.x, z = Number.isFinite(j.z) ? Number(j.z) : bb?.z

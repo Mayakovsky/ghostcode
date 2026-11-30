@@ -133,6 +133,7 @@ function hudUi() {
     line(o.msg, '12%', 20, Color4.create(1, 0.95, 0.5, 1)),
     line(o.prompt, '20%', 22, Color4.create(0.5, 1, 0.8, 1)),
     o.count ? ReactEcs.createElement(UiEntity, { uiTransform: { positionType: 'absolute', position: { top: '28%', left: '30%' }, width: '40%', height: 120, pointerFilter: 'none' } }, ReactEcs.createElement(Label, { value: o.count, fontSize: 96, textAlign: 'middle-center', color: o.count === 'Go!' ? Color4.create(1, 0.55, 0.2, 1) : Color4.White() })) : null, // c32: the countdown before every blast
+    o.caption ? ReactEcs.createElement(UiEntity, { uiTransform: { positionType: 'absolute', position: { top: '70%', left: '20%' }, width: '60%', height: 110, pointerFilter: 'none' } }, ReactEcs.createElement(Label, { value: o.caption, fontSize: 80, textAlign: 'middle-center', color: Color4.White() })) : null, // film mode: the "Press E" caption, large, centred low
     d
   )
 }

@@ -32,6 +32,8 @@ export const leaseValid = () => clock < leaseUntil
 export interface BareFx { trails: { x: number; y: number; z: number }[]; blasts: { x: number; y: number; z: number; age: number }[]; call: { seq: number; x: number; y: number; z: number; radius: number; left: number; far: number } | null; replay: { left: number; radius: number; hunters: { x: number; y: number; z: number }; helpers: { x: number; y: number; z: number } } | null }
 export const bareFx: BareFx = { trails: [], blasts: [], call: null, replay: null } // c27: what the server shows every Halo without any player data: recent launches and the call
 export const bare: { lobby: boolean; bubble: { x: number; y: number; z: number; radius: number } | null } = { lobby: false, bubble: null }
+/** FILM MODE (video shot 6, World only): the server's film flag: the Synth's spot and the trigger radius (no player data). null = off */
+export let filmFx: { phase: string; x: number; y: number; z: number; r: number } | null = null
 export function grantConsent() { if (optOut) return; consent = true; log = []; out = [] }
 export function doOptOut() { optOut = true; consent = false; leaseUntil = -1; log = []; out = []; serverState = null }
 export let idle = false // the server's kill switch: send nothing about the player, show nothing
@@ -78,6 +80,7 @@ function handleReply(j: any) {
     const r = j.replay, ok = (v: any) => v && [v.x, v.y, v.z].every((q: unknown) => typeof q === 'number' && Number.isFinite(q))
     bareFx.replay = r && typeof r === 'object' && typeof r.left === 'number' && typeof r.radius === 'number' && ok(r.hunters) && ok(r.helpers) ? { left: Math.max(0, Math.min(120, r.left)), radius: Math.max(1, Math.min(30, r.radius)), hunters: { x: r.hunters.x, y: r.hunters.y, z: r.hunters.z }, helpers: { x: r.helpers.x, y: r.helpers.y, z: r.helpers.z } } : null
   }
+  { const f = j.film; filmFx = f && typeof f === 'object' && typeof f.phase === 'string' && [f.x, f.y, f.z, f.r].every((v: unknown) => typeof v === 'number' && Number.isFinite(v)) ? { phase: f.phase.slice(0, 12), x: f.x, y: f.y, z: f.z, r: Math.max(1, Math.min(20, f.r)) } : null }
   if (typeof j.lobby === 'boolean') { bare.lobby = j.lobby; const b = j.bubble; bare.bubble = b && typeof b === 'object' && [b.x, b.y, b.z, b.radius].every((v: unknown) => typeof v === 'number' && Number.isFinite(v)) ? { x: b.x, y: b.y, z: b.z, radius: b.radius } : null }
   if (j.settings && typeof j.settings === 'object') { resetToDefaults(); settingsApplied = applyRemote(j.settings) } // the server sends its COMPLETE set of overrides when the halo's sv differs: start from the defaults, so a removed override falls back
   if (Array.isArray(j.cmds)) for (const c of j.cmds.slice(0, 40)) if (c && typeof c === 'object') cmdQueue.push(c)

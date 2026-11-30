@@ -37,6 +37,10 @@ export class Match {
   lobbyEndsAt = 0
   bubble: { x: number; y: number; z: number; radius: number } | null = null
   preBlast = false // c35 (Forces, video review 28 Nov): from the lobby end to the blast the Synth stands still in the bubble (the brain waits: server.ts) and the bubble stays up through the 3-2-1
+  /** FILM MODE (video shot 6, Desk 73604f97; admin `film`, World only, off after the take): a lobby with NO bubble and the Synth standing still; a player within
+   *  `radius` m of it sets off the Charge effect, `delay` s later the bubble opens around both, and the 3-2-1 starts as soon as a player is inside (no timer).
+   *  The blast that follows lands within `blastRadius` m. The blast ends film mode. null = off (always, unless an admin arms it). */
+  film: { phase: 'armed' | 'charge' | 'bubble'; at: number; radius: number; delay: number; blastRadius: number; fxSeconds: number } | null = null
   waiting = new Map<string, Player>() // arrived after the join timer ended: they wait for the next lobby
   synthSays: string[] = [] // lines for the Synth to say in chat (the server drains them)
   roundStart: number
@@ -115,6 +119,8 @@ export class Match {
   }
   private blastNow(place: () => void) {
     const lobbyStart = this.preBlast // c35: the game's first blast, straight from the lobby
+    const filmRadius = this.film?.blastRadius
+    this.film = null // film mode ends with its blast
     this.preBlast = false
     this.bubble = null
     this.state = 'playing'
@@ -123,7 +129,7 @@ export class Match {
     this.inRange.clear()
     this.pendingAdvance = null
     place() // 1. the new start position (also bumps the round when this is a round change)
-    this.broadcast({ ev: 'blast', centre: this.cfg.blastCentre, cx: this.synth.x, cz: this.synth.z, radius: this.cfg.blastRadius, seed: Math.floor(this.d.rng() * 4294967295) }) // 2. the blast: every halo throws its wearer up
+    this.broadcast({ ev: 'blast', centre: this.cfg.blastCentre, cx: this.synth.x, cz: this.synth.z, radius: filmRadius ?? this.cfg.blastRadius, seed: Math.floor(this.d.rng() * 4294967295) }) // 2. the blast: every halo throws its wearer up
     this.broadcast({ ev: 'glimpse-signal', x: this.synth.x, y: this.synth.y, z: this.synth.z, seconds: this.round >= 3 ? this.cfg.glimpseSecondsLast : this.cfg.glimpseSeconds }) // 3. the signal at the new spot
     if (lobbyStart) this.portalAtSynth(1) // c35: on "Go!" the bubble bursts and the blast fires together; only then PP1 opens where the Synth stood, it walks in and goes to its round start
     this.startRound(true) // 4. the round
@@ -242,10 +248,51 @@ export class Match {
   }
 
   // ---- the lobby: the Synth calls everyone into a bubble, a join timer runs, the equipped players inside when it ends are the game ----
+  /** FILM MODE: arm it (see `film`). A lobby with no bubble and no timer, the Synth where it stands; nothing is said in chat and no lobby event is sent */
+  armFilm(o: { radius?: number; delay?: number; blastRadius?: number; fxSeconds?: number } = {}) {
+    const n = (v: unknown, d: number, lo: number, hi: number) => (Number.isFinite(Number(v)) && v !== null && v !== undefined ? Math.max(lo, Math.min(hi, Number(v))) : d)
+    this.state = 'lobby'
+    this.preBlast = false
+    this.script = []
+    this.clearWorldTraps()
+    this.bubble = null
+    this.called.clear()
+    this.lobbyEndsAt = this.d.now()
+    this.film = { phase: 'armed', at: 0, radius: n(o.radius, 5, 1, 20), delay: n(o.delay, 1, 0, 10), blastRadius: n(o.blastRadius, 40, 5, 500), fxSeconds: n(o.fxSeconds, 2.5, 0.5, 5) }
+    this.note('film-armed', { ...this.film })
+  }
+  /** what every halo may see of film mode (no player data): the Synth's spot and the trigger radius while armed */
+  filmPublic(): { phase: string; x: number; y: number; z: number; r: number } | null {
+    const f = this.film
+    return f ? { phase: f.phase, x: this.synth.x, y: this.synth.y, z: this.synth.z, r: f.radius } : null
+  }
+  private filmStep(now: number): boolean {
+    const f = this.film!
+    if (f.phase === 'armed') {
+      const p = [...this.players.values()].find((q) => dist2d(q.pos, this.synth) <= f.radius)
+      if (!p) return true
+      f.phase = 'charge'; f.at = now + f.delay * 1000
+      this.broadcast({ ev: 'contact', stage: 'free', x: this.synth.x, y: this.synth.y, z: this.synth.z, seconds: f.fxSeconds }) // the Charge effect (arcs + fizz) on the Synth, for every halo
+      this.note('film-charge', { id: p.id })
+      return true
+    }
+    if (f.phase === 'charge') {
+      if (now < f.at) return true
+      f.phase = 'bubble'
+      this.bubble = { x: this.synth.x, y: this.synth.y, z: this.synth.z, radius: this.cfg.bubbleRadius }
+      this.lobbyEndsAt = now
+      this.note('film-bubble')
+    }
+    // phase 'bubble': the normal lobby end (3-2-1 with the bubble up, then burst + blast) as soon as a player is inside
+    if (this.bubble) { this.bubble.x = this.synth.x; this.bubble.y = this.synth.y; this.bubble.z = this.synth.z }
+    return ![...this.players.values()].some((q) => this.insideBubble(q))
+  }
+
   startLobby(at: Vec = this.synth) {
     const now = this.d.now()
     this.state = 'lobby'
     this.preBlast = false
+    this.film = null
     this.clearWorldTraps() // c31: none inside the lobby bubble
     this.lobbyEndsAt = now + this.cfg.lobbySeconds * 1000
     this.bubble = { x: at.x, y: at.y, z: at.z, radius: this.cfg.bubbleRadius }
@@ -266,6 +313,7 @@ export class Match {
     return n <= 1 ? 'solo' : n <= 5 ? 'coop' : 'multiplayer'
   }
   private lobbyStep(now: number) {
+    if (this.film && this.filmStep(now)) return
     if (this.bubble) { this.bubble.x = this.synth.x; this.bubble.y = this.synth.y; this.bubble.z = this.synth.z } // the bubble stays around the Synth (which stands still during the lobby)
     if (now < this.lobbyEndsAt) return
     const inside = [...this.players.values()].filter((p) => this.insideBubble(p))
