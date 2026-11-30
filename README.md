@@ -14,7 +14,7 @@ The full design is in [`design/gdd.md`](design/gdd.md), written to DCL's Creator
 
 - **The Halo is published** as **Ghostcode Halo Test** in the collection **Ghostcode Test** (build `c31-final7`), and is awaiting review by DCL's curators. Once approved it will be free (price 0).
 - **The Synth** runs as a real avatar on **Zone** (DCL's staging copy of the city) and collides with real buildings. It moves to production Genesis City once the Halo is approved.
-- **Test scene for Creator Success:** the World **hiddenforces.dcl.eth** — `TBD: link once deployed`.
+- **Test scene for Creator Success:** the World **hiddenforces.dcl.eth** — [play in the browser](https://play.decentraland.org/?NETWORK=mainnet&position=0,0&realm=hiddenforces.dcl.eth), or type `/goto hiddenforces.dcl.eth` in the Decentraland client.
 
 ## How a match goes
 
