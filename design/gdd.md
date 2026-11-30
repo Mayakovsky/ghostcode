@@ -2,25 +2,25 @@
 
 **Decentraland Creator Success Program**
 
-| | |
-|---|---|
-| Public experience title | Ghostcode (final title, chosen 25 Nov 2026; earlier working title: Emanate) — IP & [Content Policy](https://decentraland.org/content/) status: owner declaration: Hidden Forces (the studio, signed by its sole developer); name screening: web search of US trademark records and game stores, 26 Nov 2026 — no registered GHOSTCODE mark found for video games or entertainment; similar marks exist in unrelated goods (GHOSTCODE for gate-control electronics, GHOSTCODES for social-media app software, GHOST CODE for physical clothing); a free 2D platformer "Ghost Code: Escape" (Crimson Equation, Steam, 2025) uses a similar name in games with a different genre; no Decentraland game of this name found. Audio: public-domain (CC0) and CC BY 4.0 sounds only, all credited; the halo model is our own placeholder |
-| Deployment target | Genesis City (the chase runs across the whole map, played through a free smart wearable). Test scene for this application: the World **hiddenforces.dcl.eth** ([play it](https://play.decentraland.org/?NETWORK=mainnet&position=0,0&realm=hiddenforces.dcl.eth), or type `/goto hiddenforces.dcl.eth` in Decentraland). In the World the scene itself runs the game: no wearable is needed there |
-| Studio / team name | Hidden Forces |
-| Date | 2026-11-26 |
-| Contact (Discord + email) | Discord: hiddenforces; email: kidcopernicus@gmail.com |
+|                           |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public experience title   | Ghostcode - IP & [Content Policy](https://decentraland.org/content/) status: owner declaration: Hidden Forces (the studio, signed by its sole developer); name screening: web search of US trademark records and game stores, 26 Nov 2026 — no registered GHOSTCODE mark found for video games or entertainment; similar marks exist in unrelated goods (GHOSTCODE for gate-control electronics, GHOSTCODES for social-media app software, GHOST CODE for physical clothing); a free 2D platformer "Ghost Code: Escape" (Crimson Equation, Steam, 2025) uses a similar name in games with a different genre; no Decentraland game of this name found. Audio: public-domain (CC0) and CC BY 4.0 sounds only, all credited; the halo model is our own placeholder |
+| Deployment target         | Genesis City (the chase runs across the whole map, played through a free smart wearable). Test scene for this application: the World **hiddenforces.dcl.eth**, "Echo City", built to approximate a portion of Genesis City ([play it](https://play.decentraland.org/?NETWORK=mainnet&position=0,0&realm=hiddenforces.dcl.eth), or type `/goto hiddenforces.dcl.eth` in Decentraland). In the World the scene itself runs the game: no wearable is needed there                                                                                                                                                                                                                                                                                                  |
+| Studio / team name        | Hidden Forces                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Date                      | 2026-11-30                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Contact (Discord + email) | Discord: hiddenforces; email: kidcopernicus@gmail.com                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 ---
 
 ## 0. TL;DR
 
-| | |
-|---|---|
-| **Player promise** | You are a Hunter or a Helper. You chase a runaway AI avatar across Genesis City to catch it or set it free, while it hides on other people's land. |
-| **Primary player** | For desktop players who already explore Genesis City, arriving alone or with friends, looking for a fast chase they can drop into anywhere on the map. |
-| **Current status** | Playable core loop. The free smart wearable, the **Ghostcode Halo Test**, is published (collection "Ghostcode Test", Polygon, 26 Nov 2026) and awaiting curator review. The Synth runs as a real avatar on Decentraland's Zone. Test scene in our World, with the real Synth in it: [hiddenforces.dcl.eth](https://play.decentraland.org/?NETWORK=mainnet&position=0,0&realm=hiddenforces.dcl.eth) |
-| **Requested round** | V0 |
-| **Live at end of the round** | Any player who puts on the free Halo can find the roaming Synth in Genesis City and play Solo, Co-op or Multiplayer matches of three rounds. |
+|                              |                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Player promise**           | You are a Hunter or a Helper. You chase a runaway AI avatar across Genesis City to catch it or set it free, while it hides and runs anywhere players can go.                                                                                                                                                                                                                                       |
+| **Primary player**           | For desktop players who already explore Genesis City, arriving alone or with friends, looking for a fast chase they can drop into anywhere on the map.                                                                                                                                                                                                                                             |
+| **Current status**           | Playable core loop. The free smart wearable, the **Ghostcode Halo Test**, is published (collection "Ghostcode Test", Polygon, 26 Nov 2026) and awaiting curator review. The Synth runs as a real avatar on Decentraland's Zone. Test scene in our World, with the real Synth in it: [hiddenforces.dcl.eth](https://play.decentraland.org/?NETWORK=mainnet&position=0,0&realm=hiddenforces.dcl.eth) |
+| **Requested round**          | V0                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **Live at end of the round** | Any player who puts on the free Halo can find the roaming Synth in Genesis City and play Solo, Co-op or Multiplayer matches of three rounds.                                                                                                                                                                                                                                                       |
 
 ---
 
@@ -28,7 +28,7 @@
 
 **One-line promise**
 
-You are a Hunter or a Helper. You chase a runaway AI avatar across Genesis City to catch it or set it free, while it hides on other people's land.
+You are a Hunter or a Helper. You chase a runaway AI avatar across Genesis City to catch it or set it free, while it flees across the map, hiding and running to avoid the players.
 
 **One familiar comparison.**
 
@@ -42,14 +42,14 @@ Genesis City is huge, full of other people's work, and most of it goes unvisited
 
 ## 2. First Minutes & How to Play
 
-| Time | Player experience |
-|---|---|
-| **0–5 seconds after control** | You see the Synth, an avatar named "Synth (AI)", standing in a glowing fiery bubble, calling "Everyone into the bubble!" (In the test World it stands beside the spawn; in Genesis City the roaming Synth comes to where players are.) |
-| **5–10 seconds** | You walk into the bubble and hold E. A sound and "You joined" confirm it. The goal: catch the Synth. |
-| **10–60 seconds** | A blast throws you high into the sky. You glide down. A tall pale-cyan column, the Glimpse, shows where the Synth now stands. You race there. |
-| **1–5 minutes** | You find the Synth running and hiding. Run into it to charge it: alone, one touch is enough; in a group, up to three different players must touch it, each within 10 s of the last (it slows after the first touch and freezes after the second). A portal swallows it. Round won. |
-| **5–15 minutes** | Each round makes you and the Synth faster: sprint, then jump and glide, then flight. You drop Discharge Traps, fire Signal Flares for friends, grab upgrade drops. |
-| **Natural stopping point** | After three rounds, the final portal takes the winning side's colour. Two replay portals open: walk into one to pick Hunter or Helper and go again, or walk away. The Synth runs off to find new players. |
+| Time                          | Player experience                                                                                                                                                                                                                                                                  |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **0–5 seconds after control** | You see the Synth, an avatar named "Synth (AI)", standing in a glowing fiery bubble, calling "Everyone into the bubble!" (In the test World it stands beside the spawn; in Genesis City the roaming Synth comes to where players are.)                                             |
+| **5–10 seconds**              | You walk into the bubble and hold E. A sound and "You joined" confirm it. The goal: catch the Synth.                                                                                                                                                                               |
+| **10–60 seconds**             | A blast throws you high into the sky. You drop or glide down. A tall pale-cyan column, the Glimpse, shows where the Synth now stands. You race there to pick up its trail.                                                                                                         |
+| **1–5 minutes**               | You find the Synth running and hiding. Run into it to charge it: alone, one touch is enough; in a group, up to three different players must touch it, each within 10 s of the last (it slows after the first touch and freezes after the second). A portal swallows it. Round won. |
+| **5–15 minutes**              | Each round makes you and the Synth faster: sprint, then jump, then flight. Set Discharge Traps, fire Signal Flares for friends, grab Upgrade drops.                                                                                                                                |
+| **Natural stopping point**    | After three rounds, the final portal takes the winning side's colour. Two replay portals open: walk into one to pick Hunter or Helper and go again, or walk away. The Synth runs off to find new players.                                                                          |
 
 **Player-facing How to Play**
 
@@ -61,13 +61,13 @@ Genesis City is huge, full of other people's work, and most of it goes unvisited
 
 ## 3. Core Loop
 
-| # | Step (verb) | What the player does (Player input → what they see or hear → what changes) | Why do it again? |
-|---|---|---|---|
-| 1 | **Join** | Walk into the bubble, hold E → join sound, lobby countdown → you are in the match | The Synth keeps calling new games across the city |
-| 2 | **Launch** | Nothing to press → the blast throws everyone into the sky, smoke trails behind each player → you land somewhere new | Every blast drops you in a different part of the city |
-| 3 | **Hunt** | Follow the Glimpse and friends' Signal Flares (key 4) → the Synth comes into view, running | The Synth picks new hiding spots on real, changing scenes |
-| 4 | **Charge** | Run into the Synth (Solo: one touch; Co-op and Multiplayer: up to three different players of one side, each within 10 s of the last) → it slows, then freezes, then the portal opens | Each round raises everyone's power level |
-| 5 — optional | **Choose a side** | After round 3, walk into the purple (Hunters) or gold (Helpers) replay portal → next game starts with a blast | Switching sides changes your goal |
+| #            | Step (verb)       | What the player does (Player input → what they see or hear → what changes)                                                                                                         | Why do it again?                                          |
+| ------------ | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 1            | **Join**          | Walk into the bubble, hold E → join sound, lobby countdown → you are in the match                                                                                                  | The Synth keeps calling new games across the city         |
+| 2            | **Launch**        | Nothing to press → the blast throws everyone into the sky, smoke trails behind each player → you land somewhere new                                                                | Every blast drops you in a different part of the city     |
+| 3            | **Hunt**          | Follow the Glimpse and friends' Signal Flares (key 4) → the Synth comes into view, running                                                                                         | The Synth picks new hiding spots on real, changing scenes |
+| 4            | **Charge**        | Run into the Synth (Solo: one touch; Co-op and Multiplayer: up to three different players of one side, each within 10 s of the last) → it slows, then freezes, then a portal opens | Each round raises everyone's power level                  |
+| 5 — optional | **Choose a side** | After round 3, walk into the purple (Hunters) or gold (Helpers) replay portal → next game starts with a blast                                                                      | Switching sides changes your goal                         |
 
 | | |
 |---|---|
@@ -96,13 +96,13 @@ A weekly leaderboard is planned for week 3 of v1 (section 9); it is not built ye
 
 > **Win rounds → leaderboard place → a side (Hunter or Helper) with a record → a rivalry in the next Multiplayer game**
 
-| Moment | What persists or has been built? | What becomes possible next? | How can another player tell? |
-|---|---|---|---|
-| **End of first session** | The Synth knows you as a returning player and remembers your last side | A side to pick for next time | `TBD:` the leaderboard (planned, week 3) |
-| **End of first week** | `TBD:` a weekly leaderboard place; earned reward wearables (planned) | Multiplayer as a known Hunter or Helper | Leaderboard; reward wearables on your avatar |
-| **Week 3+ — what takes more than two weeks?** | `TBD:` a reward wearable collection (one new item a week is the plan) | Completing the set | The wearables themselves, worn anywhere in Decentraland |
+| Moment                                        | What persists or has been built?                                               | What becomes possible next?             | How can another player tell?                            |
+| --------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------- |
+| **End of first session**                      | The Synth knows you as a returning player and remembers your last side         | A side to pick for next time            | `TBD:` the leaderboard (planned, week 3)                |
+| **End of first week**                         | `TBD:` a weekly leaderboard place; earned reward wearables (planned)           | Multiplayer as a known Hunter or Helper | Leaderboard; reward wearables on your avatar            |
+| **Week 3+ — what takes more than two weeks?** | `TBD:` a reward wearable collection (one new item a week? Twice a month? TBD.) | Completing the set                      | The wearables themselves, worn anywhere in Decentraland |
 
-Powers earned in a match do not carry between sessions, so a new player is never behind on speed. What persists is recognition: the Synth's memory of you today; the leaderboard and reward wearables are planned.
+Powers earned in a match do not carry between sessions, so a new player is never behind on speed. What persists is recognition: the Synth's memory of you today; the leaderboard and planned reward wearables.
 
 ### 4.3 Two return hooks
 
@@ -115,17 +115,17 @@ Powers earned in a match do not carry between sessions, so a new player is never
 
 ## 5. Social by Design
 
-| | |
-|---|---|
-| **The repeatable social loop** | Player A fires a Signal Flare where they spot the Synth → Player B races there and joins the charge → together they complete the charge (up to three different players, each within 10 s) before the Synth escapes → the round win raises everyone's power, so the group stays together for the next blast. |
-| **The disappearance test** | Solo still works. Co-op and Multiplayer break: no flares to follow, no one to share a charge, no rival side to break your charge. |
-| **From strangers to a group** | The bubble is the gathering point: everyone inside is joined together. Everyone sees everyone's blast trails and flares, so you can follow other players without talking. |
-| **Recognition & continuity** | Names show on avatars in the bubble (a leaderboard is planned). In Multiplayer the game moves players between sides to balance them ("You were recruited as a double agent"). Between sessions: the Synth's memory of you (and, once built, the leaderboard). |
-| **Quiet hours & player counts** | With nobody else online, a solo player enjoys the chase because the Synth itself responds: it runs, hides and glides away, and the game is complete alone. Social play becomes viable at 2 players (Co-op); the ideal group is 6–10; the target player count is 10 players. Tested count: 1 player plus the Synth, on Decentraland's Zone and in our client, and the Synth in our World on mainnet (26 Nov 2026); group tests are planned once the Halo is approved. The Synth goes looking for players and calls games near them, so a solo arrival meets others at the bubble. |
-| **Drop-in / drop-out** | A late arrival far away can step into a red portal near them and join from where they stand. Anyone can leave at any time (hold Ctrl + Shift + E); the match goes on for the rest. |
-| **Visible play (the bystander test)** | Players being blasted into the sky with smoke trails, and a pale column of light on the skyline: clearly something is being chased. |
-| **Shareable play (the memorable moment)** | The blast: a group of avatars thrown into the sky over Genesis City at once. |
-| **Bring-a-friend** | When the Synth slips away with one touch left, you want a friend close enough to finish the charge. With friends, you split up, flare, and trap the Synth's escape routes. |
+|                                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **The repeatable social loop - Coop/Multiplayer** | Player A fires a Signal Flare where they spot the Synth → Player B races there and joins the charge → together they complete the charge (up to three different players, each within 10 s) before the Synth escapes → the round win raises everyone's power, so the group stays together for the next blast.                                                                                                                                                                                                                                                                      |
+| **The disappearance test**                        | Solo still works. Co-op and Multiplayer break: no flares to follow, no one to share a charge, no rival side to break your charge.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **From strangers to a group**                     | The bubble is the gathering point: everyone inside is joined together. Everyone sees everyone's blast trails and flares, so you can follow other players without talking.                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Recognition & continuity**                      | Names show on avatars in the bubble (a leaderboard is planned). In Multiplayer the game moves players between sides to balance them ("You were recruited as a double agent"). Between sessions: the Synth's memory of you (and, once built, the leaderboard).                                                                                                                                                                                                                                                                                                                    |
+| **Quiet hours & player counts**                   | With nobody else online, a solo player enjoys the chase because the Synth itself responds: it runs, hides and glides away, and the game is complete alone. Social play becomes viable at 2 players (Co-op); the ideal group is 6–10; the target player count is 10 players. Tested count: 1 player plus the Synth, on Decentraland's Zone and in our client, and the Synth in our World on mainnet (26 Nov 2026); group tests are planned once the Halo is approved. The Synth goes looking for players and calls games near them, so a solo arrival meets others at the bubble. |
+| **Drop-in / drop-out**                            | A late arrival far away can step into a red portal near them and join from where they stand. Anyone can leave at any time (hold Ctrl + Shift + E); the match goes on for the rest.                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Visible play (the bystander test)**             | Players being blasted into the sky with smoke trails, and a pale column of light on the skyline: clearly something is being chased.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **Shareable play (the memorable moment)**         | The blast: a group of avatars thrown into the sky over Genesis City at once.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **Bring-a-friend**                                | When the Synth slips away with one touch left, you want a friend close enough to finish the charge. With friends, you split up, flare, and trap the Synth's escape routes.                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ---
 
@@ -175,11 +175,11 @@ Players looking for combat or a fixed arena: no one is killed, and there is no s
 
 ### Comparables
 
-| | Comparable A — Decentraland: `TBD:` | Comparable B — outside Decentraland: `TBD:` |
+| | Comparable A — Decentraland: **Cryocene** (Featured game) | Comparable B — outside Decentraland: **tag and hide-and-seek**, the playground games every player already knows |
 |---|---|---|
-| What we observed works | `TBD:` | `TBD:` |
-| What does not fit our audience or context—and why | `TBD:` | `TBD:` |
-| What we will do differently | `TBD:` | `TBD:` |
+| What we observed works | A large, multi-level field built from very few assets and simple terrain. Player actions cut to a handful (chop, carry, light) so the reward path is short and compulsive; the rest is exploration. A mystery revealed through play that changes the mission and pushes the player out of the known areas. Cinematics done with the in-world camera, not cut-screens. A board that regenerates, so it replays. | Rules that fit in one sentence and need no tutorial. Real-world movement and physics as the baseline: running, hiding, line of sight, a tag by touch. The thrill is spatial: not knowing where the quarry is, and the moment of being seen. It scales from two players to a crowd without changing the rules. |
+| What does not fit our audience or context—and why | It is a solo game on a fixed, authored map; interest flattened after 20–30 plays. Its board is the dev's own parcels, and most Decentraland games we sampled were built the same way: cramped, good ideas hemmed in by the size of the game board. Our players are already walking Genesis City; the game has to meet them there, not in a box. | A fixed arena and human-only players: a Decentraland session has no guarantee that anyone else is online where you are, so a chase that needs a second human on the spot fails most of the time. |
+| What we will do differently | Keep what works (few actions, exploration, in-world camera, a board that changes) and take the game board to the whole of Genesis City, led by an AI avatar, so the field is bigger and more varied than anything we could build ourselves. Rounds, roles and the Synth's hiding places change the game over time instead of a regenerated map. | The quarry is an AI avatar (the Synth), so the chase is always available solo and still scales to Co-op and Multiplayer when friends arrive. The controls stay the standard walk, jump and E; the Halo adds speed, flight and the Glimpse as earned abilities, not new buttons. |
 
 ---
 
@@ -221,20 +221,20 @@ The Halo is one published wearable in the `top_head` slot (500-triangle budget; 
 - **Code (game players see it):** activated state, the tracking arrows called up with the number keys, the plumes, the energy effects around the whole body, and the boosts. Each player's halo draws the effects on every game player near them.
 - **Upgrades are states on our server,** not new items: one fee, one curation review.
 
-**Tracking hints on demand: arrows `>>>` (off in v0).** Since c30f the arrows are off by default: keys 1 and 2 do nothing in the published build, and the Glimpse Signal after every blast and the Signal Flares replace them. The code stays and the server can switch them back on. The design below is kept for that.
+**Tracking hints on demand: arrows** `>>>` **(off in v0).** Since c30f the arrows are off by default: keys 1 and 2 do nothing in the published build, and the Glimpse Signal after every blast and the Signal Flares replace them. The code stays and the server can switch them back on. The design below is kept for that.
 
 - **The look:** animated arrows like `>>>` running along the ground toward the target. When the player is airborne and more than a few metres above the ground, the arrows are drawn flat at foot level, pointing level toward the target.
 - **Calling them up:** each colour has its own number key. Pressing it plays the arrows for **4 seconds**, followed by a **7-second cooldown**. The key itself tells the player what is being tracked (this also covers colourblind players).
 - **Distance:** shown by the animation speed. The arrows run faster the closer the target is.
 - **Drawn only for the wearer,** so scouting stays meaningful.
 
-| Colour | Tracks | Key | How it shows |
-|---|---|---|---|
-| Red | The Synth (it overloads the arrow inside 100 m) | 1 | On demand outside the radius |
-| Pink | An upgrade drop inside an 80 m radius | 2 | On demand inside the radius |
-| White | Dead zones | 3 switches these warnings off and on | Automatic, with a voice warning |
-| Purple | The containment portal (Ending 2) | none | Automatic, once the endgame point appears |
-| Yellow | The escape portal (Ending 1) | none | Automatic, once the endgame point appears |
+| Colour | Tracks                                          | Key                                  | How it shows                    |
+| ------ | ----------------------------------------------- | ------------------------------------ | ------------------------------- |
+| Red    | The Synth (it overloads the arrow inside 100 m) | 1                                    | On demand outside the radius    |
+| Pink   | An upgrade drop inside an 80 m radius           | 2                                    | On demand inside the radius     |
+| White  | Dead zones                                      | 3 switches these warnings off and on | Automatic, with a voice warning |
+|        |                                                 |                                      |                                 |
+|        |                                                 |                                      |                                 |
 
 There is no tracking of other players. **Signal Flares (key 4)** let players signal their location to each other: a big fire at the base and dense black smoke stacked to the height limit, from where the player stands; it stays for 14 seconds and is visible to every player; each player gets three per round, and flare drops add more.
 
