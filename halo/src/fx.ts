@@ -71,7 +71,8 @@ export const LEVEL: Record<string, number> = {
 }
 export const LEVEL_DEFAULT = 0.25 // (tones measured to -7.8 dB mean: -19.8 dB here) a moment not in the table (placeholder tones, the library, a server remap to an unlisted slot): below every listed moment
 /** world sounds: played at their place in the world (the client lowers them with distance); every other moment is the player's own interface sound (same loudness everywhere) */
-export const SPATIAL = new Set(['blast.crack', 'cine.rift.open', 'glimpse.signal', 'halo.discharge.trigger', 'halo.discharge.set', 'halo.plume', 'halo.upgrade_pickup',
+export const SPATIAL = new Set([ // c31h (Desk e061f20b): blast.crack left out: it only plays for the wearer's own blast, which throws the wearer 40 m+ away in a second, so a crack placed at the launch point faded out at once
+  'cine.rift.open', 'glimpse.signal', 'halo.discharge.trigger', 'halo.discharge.set', 'halo.plume', 'halo.upgrade_pickup',
   'charge.contact', 'charge.reset', 'charge.repair', 'charge.upgrade', 'charge.failed', 'charge.broken'])
 /** a moment with no recording of its own plays another moment's packed file (its own level and place): breaking a charge = the discharge zap, the loudest packed sound that fits a break */
 export const ALIAS: Record<string, string> = { 'charge.broken': 'halo.discharge.trigger' }
