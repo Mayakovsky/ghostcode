@@ -584,7 +584,7 @@ let lastCallSeq = 0, callCooldownUntil = 0
 let portal: { at: Vec; until: number; radius: number } | null = null
 /** c27 (Directive M): the blast's look = a crack (slot blast.crack), one short white flash, and the red fiery bubble that grows from the launch point (67 % opaque, soft ease) and fades; nothing else */
 function blastLook(at: Vec) {
-  playSlot('blast.crack', at) // c31c (Directive AA 1, 4): the 8 s crack at the launch point, played out in full (no stop)
+  playSlot('blast.crack', at) // c31c (Directive AA 1, 4): the 8 s crack, played out in full (no stop). c31h: the wearer's own sound (not in SPATIAL), heard as the blast throws them
   flashUntil = clock + BLAST.flashSeconds
   blastBub = { t0: clock, at: { ...at } }
   spawnBub(at, clock)
