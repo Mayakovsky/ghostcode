@@ -5,7 +5,7 @@
 - **The city is the board.** No parcels are rented or built. A blast throws every player into the sky at the start of each round, and you land somewhere new in Genesis City.
 - **A real avatar as the Synth.** It is a logged-in avatar named "Synth (AI)", driven by our server, not a scene prop. It runs, hides on high or low ground, and uses glider to evade the players.
 - **The Halo carries the game.** One wearable, free to every player. All effects and sounds are packed inside. Each round raises everyone's power: **Sprint**, then **Jump** (double jump and glide), then **Fly**.
-- **A stock avatar until you choose to play.** The Halo changes nothing and sends nothing about you until you step into the game's bubble and hold `E`.
+- **A stock avatar until you choose to play.** The Halo changes nothing and sends nothing about you until you step into the game's bubble.
 - **Other people's land is part of the game.** Scenes that block smart wearables become dead zones; the Halo warns you automatically as you reach them.
 
 The full design is in [`design/gdd.md`](design/gdd.md), written to DCL's Creator Success GDD template.
@@ -18,7 +18,7 @@ The full design is in [`design/gdd.md`](design/gdd.md), written to DCL's Creator
 
 ## How a match goes
 
-1. **Join.** The Synth calls players into a glowing bubble ("Everyone into the bubble!"). Walk in and hold `E`. Players far away can join through a red portal that appears near them.
+1. **Join.** The Synth calls players into a glowing bubble ("Everyone into the bubble!"). Step into the bubble to join (the screen says "Joined. Match starts in N"); step out before the countdown ends and you are out again. Every new player restarts the countdown. Players far away can join by stepping into a red portal that appears near them.
 2. **Blast.** Everyone who joined is thrown high into the sky on a smoke trail and glides down somewhere new.
 3. **Hunt.** A tall pale-cyan column, the **Glimpse**, shows where the Synth now stands. Race there to pick up his trail.
 4. **Charge.** Get within 5 m of the Synth. Solo, one touch charges it. In a group, the touches must come from different players on your side (three, or your whole side if it is smaller), each within 10 s of the last: the Synth slows, then freezes. A portal swallows it. Round won.
@@ -34,15 +34,15 @@ The full design is in [`design/gdd.md`](design/gdd.md), written to DCL's Creator
 
 | Key | What it does |
 |---|---|
-| `E` (in the bubble, hold) | Join the game |
-| `E` (in a game) | Place a Discharge Trap: anyone who comes within 5 m drops a power level for 10 s (it skips the player who placed it) |
+| Walk into the bubble | Join the game (no key) |
+| `E` (tap, in a game) | Place a Discharge Trap: anyone who comes within 5 m drops a power level for 10 s (it skips the player who placed it) |
 | `4` | Signal Flare: a plume in the sky where you stand, so others can find the spot |
 | `Space` in the air | Open your glider |
-| `Ctrl` + `Shift` + `E` | Pause; hold 3 s to leave for good |
+| `E` (hold 3 s) | Leave the game: powers and sending pause while you hold it; step into a bubble again to rejoin |
 
 ## Privacy
 
-Before you join, the Halo sends nothing about you. After you join, it sends your wallet address, name and position to our game server while you play. It asks one permission, `USE_FETCH`. The full notice, and how to have your data deleted: <https://ghostcode.hiddenforces.net/privacy>
+The Halo sends nothing about you until you come within 100 m of a game, and even then only shows you the bubble and the countdown. Stepping into the bubble joins you; while joined it sends your wallet address, name and position to our game server. Hold `E` for 3 seconds to leave. It asks one permission, `USE_FETCH`. The full notice, and how to have your data deleted: <https://ghostcode.hiddenforces.net/privacy>
 
 ## Repo map
 
