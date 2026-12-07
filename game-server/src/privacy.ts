@@ -5,9 +5,9 @@ Operator: Hidden Forces. Last updated: (the day c31-final9 is published).
 What this is: Ghostcode Halo is a Decentraland smart wearable for the game Ghostcode. While it runs, it talks to one game server we run, ghostcode.hiddenforces.net, over HTTPS. It asks one permission, "Use the Fetch API". It does not ask for a signature, move funds, or open links.
 
 WHEN THE HALO SENDS ANYTHING ABOUT YOU
-Putting the halo on does not start the game for you. The halo sends nothing about you until you step into a game. Until you join, you stay a stock avatar, the halo changes nothing about how you move, and it sends nothing about you: it only asks our server, about once every few seconds, whether a game is open and where its starting bubble is. That question carries the halo's version number and nothing that names you (no wallet address, no name, no position). The server counts how many such questions arrive per minute, as a number only, to guess how many halos are running.
-Within 100 m of a game the halo shows you its glowing bubble and the countdown, still without sending anything. Stepping into the bubble (or into the red portal a game call puts next to you) joins you; only from then on does the halo send what is listed below. If you walk out of the bubble before the game starts, you are out again and it stops sending.
-You can leave at any time: hold E for three seconds. While you hold it the halo pauses and sends nothing; at three seconds you leave the game, and it sends nothing more until you step into a bubble or a portal again. Taking the halo off stops it too. This is read by the halo on your own computer, so our server cannot override it.
+Putting the halo on does not start the game for you. The halo sends nothing about you until you step into a game. Until you join, you stay a stock avatar, the halo changes nothing about how you move, and it sends nothing about you: it only asks our server, about once every few seconds, whether a game is open and where its starting Ghostcode fire is. That question carries the halo's version number and nothing that names you (no wallet address, no name, no position). The server counts how many such questions arrive per minute, as a number only, to guess how many halos are running.
+Within 100 m of a game the halo shows you its glowing fire and the countdown, still without sending anything. Stepping into the fire (or into the red portal a game call puts next to you) joins you; only from then on does the halo send what is listed below. If you walk out of the fire before the game starts, you are out again and it stops sending.
+You can leave at any time: hold 4 for three seconds. While you hold it the halo pauses and sends nothing; at three seconds you leave the game, and it sends nothing more until you step into a fire or a portal again. Taking the halo off stops it too. This is read by the halo on your own computer, so our server cannot override it.
 The server gives you a short "lease" (20 seconds at a time) each time it answers one of your reports. The halo's powers only run while a lease is valid and lapse by themselves if the server stops answering or you stand still for five minutes. The server can also tell every halo to switch itself off, and then nothing is drawn and nothing about you is sent.
 
 WHAT LEAVES YOUR COMPUTER
@@ -37,14 +37,14 @@ WHAT OTHER PLAYERS IN YOUR MATCH SEE
 
 WHAT IS NOT ABOUT ANY PLAYER
   - The Glimpse Signal: the tall pale column that appears after each blast shows the position of the Synth (the game's own character), never the position of a player.
-  - The call: when a game is opening and few players are near, the server can send every halo a "call": the position of the starting bubble, for a limited time. Halos far from the bubble show a portal to it. A call carries no information about any player. If you join through the call, the halo reports "joined through the call" like any other game event, and the server counts it.
+  - The call: when a game is opening and few players are near, the server can send every halo a "call": the position of the starting Ghostcode fire, for a limited time. Halos far from it show a portal to it. A call carries no information about any player. If you join through the call, the halo reports "joined through the call" like any other game event, and the server counts it.
   - The portals at a round change and at the end of the game are drawn where the Synth stands.
 
 THE REPLAY PORTALS
-At the end of a match two portals stand for ten seconds. Walking into one picks your side for the next game. If you already joined this session and have not left (hold E for three seconds), staying near the portals keeps you in the game: there is no second prompt. A wearer who never joined must still hold E for a second and a half to join, and nothing about that wearer is sent before they do. If you walk away, you leave the game.
+At the end of a match two portals stand for ten seconds. Walking into one picks your side for the next game. If you already joined this session and have not left (hold 4 for three seconds), staying near the portals keeps you in the game: there is no second prompt. A wearer who never joined must still step into the Ghostcode fire or a portal to join, and nothing about that wearer is sent before they do. If you walk away, you leave the game.
 
 WHAT THE SERVER SENDS BACK TO YOUR HALO
-Every reply carries the state of the match, so your halo can draw it: the match mode, round, timer and score; your own state (plumes left, boost, trap, tier); the Synth's position; the position and time left of plumes, traps, power-up drops, the lobby bubble and the portals; how many players are inside the lobby bubble (a number); and, while players are in the air after a blast, their positions for the trail (see above).
+Every reply carries the state of the match, so your halo can draw it: the match mode, round, timer and score; your own state (plumes left, boost, trap, tier); the Synth's position; the position and time left of plumes, traps, power-up drops, the Ghostcode fire and the portals; how many players are inside the Ghostcode fire (a number); and, while players are in the air after a blast, their positions for the trail (see above).
 
 WHAT THE SERVER KEEPS, AND FOR HOW LONG
   - Your live player record (name, position, speed, tier, side): in memory only, while you are in a match. It is gone when you leave the match or when the server restarts. Positions are not stored as a history; the only positions that reach disk are inside the developers' diagnostic reports below.
@@ -58,7 +58,7 @@ WHAT THE SERVER KEEPS, AND FOR HOW LONG
   - Connection addresses (IP): our web server keeps an access log for this site. Each request leaves one line: the time, the connection address (IP), the kind of client (for example the Decentraland desktop app), the page asked for and the answer. We use it only to find faults, for example why a player could not join a game. Deleted automatically after 14 days. (Short-term, an address is also held in memory to limit how fast one address can send requests; it is dropped when the player leaves.)
 
 YOUR CHOICES
-You can stop at any time by taking the halo off, or by holding E for three seconds. To have everything we hold about your address deleted, message "hiddenforces" on Discord with your wallet address; we delete the play record, what the Synth remembers about you, the diagnostic lines, your lines in the game event log and any live record, and tell you what was removed.
+You can stop at any time by taking the halo off, or by holding 4 for three seconds. To have everything we hold about your address deleted, message "hiddenforces" on Discord with your wallet address; we delete the play record, what the Synth remembers about you, the diagnostic lines, your lines in the game event log and any live record, and tell you what was removed.
 
 CONTACT
 Discord: hiddenforces.
