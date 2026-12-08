@@ -18,7 +18,7 @@ The full design is in [`design/gdd.md`](design/gdd.md), written to DCL's Creator
 
 ## How a match goes
 
-1. **Join.** The Synth calls players into the Ghostcode fire ("Step into the Ghostcode fire to join."). Step into the Ghostcode (the screen says "Brace yourself."); step out before the countdown ends and you are out again. Every new player adds three seconds to the countdown. Distant players will see a red portal appearing near them.
+1. **Join.** The Synth calls players into the Ghostcode fire ("Step into the Ghostcode fire to join."). Step into the Ghostcode (the screen says "Brace yourself."); step out before the countdown ends and you are out again. Every new player adds three seconds to the countdown. Distant players will see a red portal appearing near them. Or call the game yourself: press `E` (or play the Ghostcode emote) and your halo's light bursts off you; every wearer within 500 m sees a flare and a line to you, and anyone who answers the same way is brought to the Ghostcode fire with you.
 2. **Blast.** Everyone who joined is thrown high into the sky on a smoke trail and glides down somewhere new.
 3. **Hunt.** A tall pale-cyan column, the **Glimpse**, shows where the Synth now stands. Race there to pick up his trail.
 4. **Charge.** Get within 5 m of the Synth. Solo, one touch charges it. In a group, the touches must come from different players on your side (three, or your whole side if it is smaller), each within 10 s of the last: the Synth slows, then freezes. A portal swallows it. Round won.
@@ -35,6 +35,7 @@ The full design is in [`design/gdd.md`](design/gdd.md), written to DCL's Creator
 | Key | When | What it does |
 |---|---|---|
 | Walk into the Ghostcode fire or a red call portal | not joined | Join the game (no key) |
+| `E` (or the Ghostcode emote) | no game running, or a call is up | **Beacon**: plays the Ghostcode emote and sends a signal. With no call open it calls everyone within 500 m; while someone's call is up it answers it: you join and arrive at the Ghostcode fire from above |
 | `1` (hold 2 s) | joined, match playing | Re-throw: blast yourself again (cooldown) |
 | `2` | in a match | Place a Discharge Trap: anyone who comes within 5 m drops a power level for 10 s (it skips the player who placed it) |
 | `3` | in a match, plumes left | Signal Flare: a plume in the sky where you stand, so others can find the spot |
@@ -45,7 +46,7 @@ The full design is in [`design/gdd.md`](design/gdd.md), written to DCL's Creator
 
 ## Privacy
 
-The Halo sends nothing about you until you come within 100 m of a game, and even then only shows you the Ghostcode fire and the countdown. Stepping into Ghostcode joins you; while joined it sends your wallet address, name and position to our game server. Hold `4` for 3 seconds to leave. It asks one permission, `USE_FETCH`. The full notice, and how to have your data deleted: <https://ghostcode.hiddenforces.net/privacy>
+The Halo sends nothing about you until you join or send a signal. Within 100 m of a game it only shows you the Ghostcode fire and the countdown. Stepping into Ghostcode joins you; while joined it sends your wallet address, name and position to our game server. Hold `4` for 3 seconds to leave. Keeping this wearable equipped lets other players send you anonymous game signals; take it off to stop. Playing the Ghostcode emote (or pressing E) sends your position once so others can see your signal. It asks two permissions, `USE_FETCH` and `ALLOW_TO_TRIGGER_AVATAR_EMOTE` (to play the Ghostcode emotes on your own avatar). The full notice, and how to have your data deleted: <https://ghostcode.hiddenforces.net/privacy>
 
 ## Repo map
 
