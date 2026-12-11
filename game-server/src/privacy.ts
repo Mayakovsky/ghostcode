@@ -84,6 +84,9 @@ Answering a call joins you: your halo moves you to your gathering place (you arr
 Standing still outside a game, the halo may play the Ghostcode breathing emote on your avatar. That sends nothing.
 The server gives you a short "lease" (20 seconds at a time) each time it answers one of your reports. The halo's powers only run while a lease is valid and lapse by themselves if the server stops answering or you stand still for five minutes. The server can also tell every halo to switch itself off, and then nothing is drawn and nothing about you is sent.
 
+GHOSTCODE WORLD (hiddenforces.dcl.eth, Echo City) ONLY
+In our Decentraland World the scene itself, with or without the halo and before you join a game, sends your wallet address, display name and position to our World server every 2 seconds, so the Synth can find visitors and bring the game to them. It is kept in memory only and dropped 30 seconds after your last report, when you leave the World. Genesis City and the halo outside our World are unchanged.
+
 WHAT LEAVES YOUR COMPUTER
 Up to four times a second after you have joined, while the halo is running and can reach the server, the halo sends:
   - your wallet address,
