@@ -1,5 +1,217 @@
 // The public privacy notice, served as plain text at /privacy (round 22, addendum 2). Keep it true: it describes what the code does (src/net.ts in the halo, src/server.ts, src/memory.ts, src/retention.ts).
 export const PRIVACY_NOTICE = `GHOSTCODE: PRIVACY NOTICE (halo and game server)
+Operator: Hidden Forces. Last updated: (the day c31-final9 is published).
+
+What this is: Ghostcode Halo is a Decentraland smart wearable for the game Ghostcode. While it runs, it talks to one game server we run, ghostcode.hiddenforces.net, over HTTPS. It asks one permission, "Use the Fetch API". It does not ask for a signature, move funds, or open links.
+
+WHEN THE HALO SENDS ANYTHING ABOUT YOU
+Putting the halo on does not start the game for you. The halo sends nothing about you until you step into a game. Until you join, you stay a stock avatar, the halo changes nothing about how you move, and it sends nothing about you: it only asks our server, about once every few seconds, whether a game is open and where its starting Ghostcode fire is. That question carries the halo's version number and nothing that names you (no wallet address, no name, no position). The server counts how many such questions arrive per minute, as a number only, to guess how many halos are running.
+Within 100 m of a game the halo shows you its glowing fire and the countdown, still without sending anything. Stepping into the fire (or into the red portal a game call puts next to you) joins you; only from then on does the halo send what is listed below. If you walk out of the fire before the game starts, you are out again and it stops sending.
+You can leave at any time: hold 4 for three seconds. While you hold it the halo pauses and sends nothing; at three seconds you leave the game, and it sends nothing more until you step into a fire or a portal again. Taking the halo off stops it too. This is read by the halo on your own computer, so our server cannot override it.
+The server gives you a short "lease" (20 seconds at a time) each time it answers one of your reports. The halo's powers only run while a lease is valid and lapse by themselves if the server stops answering or you stand still for five minutes. The server can also tell every halo to switch itself off, and then nothing is drawn and nothing about you is sent.
+
+WHAT LEAVES YOUR COMPUTER
+Up to four times a second after you have joined, while the halo is running and can reach the server, the halo sends:
+  - your wallet address,
+  - your Decentraland display name,
+  - your position in the world (x, y, z) and the position as the scene sees it,
+  - your speed and your current power tier,
+  - the side you are on in the game (hunters or helpers),
+  - game events (for example "placed a plume", "pressed a key", "joined through the call", "blast launched"),
+  - the halo's version numbers (its build id, its protocol version and the version of the settings it holds), so the server can tell which halo you run.
+The published halo sends no diagnostic reports. (Test copies of the halo used by the developers also send short technical test reports; see the diagnostic file below.)
+The server may switch the halo off at any time ("idle"): while idle it sends nothing about you; it only asks, with no personal field, whether to wake up.
+Nothing else: no keystrokes outside the game's own keys, no data about other avatars, no files, no wallet signing.
+
+WHAT THE SYNTH'S COMPUTER SEES
+The Synth is the game's own character: an ordinary Decentraland avatar named "Synth (AI)", run by our software. Its client sees what any avatar nearby sees: other avatars' addresses, names and positions, and public nearby chat. On the computer that runs it, the client's own log holds that for the time it runs; the log is emptied every day and whenever the Synth is restarted, and it is never uploaded. The bridge's logs there hold only counts and the Synth's own position. Our test logs hold only throwaway test accounts.
+
+WHERE IT GOES, AND WHERE IT IS HANDLED
+Only to our server at ghostcode.hiddenforces.net (a rented virtual server). It is not sent to Decentraland and not shared with anyone else, except what the sections below say other players in the same match see. The Synth runs as a Decentraland client on a computer we operate, which talks to the server through a link we run (the "bridge"); that computer therefore also handles what the Synth sees (see above).
+
+WHAT OTHER PLAYERS IN YOUR MATCH SEE
+  - The blast trail: when the game throws you into the sky (the blast), your halo draws a smoke-and-ember trail behind you, and every other joined player's halo draws the same trail behind you while you are in the air, so everyone can see where the others fly. For this the server shares the position (x, y, z) of each airborne joined player with the other joined players, a few times a second. Only positions: no name, no wallet address, no avatar details. It stops as soon as you land, and nothing about the trail is kept beyond the running match.
+  - The blast point: the server notes where a blast was launched (a position, with no name or address) for a few seconds and tells every halo nearby, so the blast can be drawn for everyone. Others see that a blast happened at that place, not who launched it.
+  - Plumes and traps: where you place a plume or a trap is shown to the others in the same match, as a location, without saying who placed it.
+  - Nothing else about you: the server does not send other players your address, your name, or your position on the ground.
+
+WHAT IS NOT ABOUT ANY PLAYER
+  - The Glimpse Signal: the tall pale column that appears after each blast shows the position of the Synth (the game's own character), never the position of a player.
+  - The call: when a game is opening and few players are near, the server can send every halo a "call": the position of the starting Ghostcode fire, for a limited time. Halos far from it show a portal to it. A call carries no information about any player. If you join through the call, the halo reports "joined through the call" like any other game event, and the server counts it.
+  - The portals at a round change and at the end of the game are drawn where the Synth stands.
+
+THE REPLAY PORTALS
+At the end of a match two portals stand for ten seconds. Walking into one picks your side for the next game. If you already joined this session and have not left (hold 4 for three seconds), staying near the portals keeps you in the game: there is no second prompt. A wearer who never joined must still step into the Ghostcode fire or a portal to join, and nothing about that wearer is sent before they do. If you walk away, you leave the game.
+
+WHAT THE SERVER SENDS BACK TO YOUR HALO
+Every reply carries the state of the match, so your halo can draw it: the match mode, round, timer and score; your own state (plumes left, boost, trap, tier); the Synth's position; the position and time left of plumes, traps, power-up drops, the Ghostcode fire and the portals; how many players are inside the Ghostcode fire (a number); and, while players are in the air after a blast, their positions for the trail (see above).
+
+WHAT THE SERVER KEEPS, AND FOR HOW LONG
+  - Your live player record (name, position, speed, tier, side): in memory only, while you are in a match. It is gone when you leave the match or when the server restarts. Positions are not stored as a history; the only positions that reach disk are inside the developers' diagnostic reports below.
+  - A small play record kept by address, only if you joined the game: when you last played, which side, how it went. Deleted automatically 90 days after you last played.
+  - What you say to the Synth: the Synth reads the public nearby chat of the Decentraland world when you are within about 60 metres of it (the same public chat anyone nearby can read).
+      If you joined the game through the Ghostcode Halo: it keeps your address and the first line of what you said (up to 120 characters) so it can greet you later, and "no" tells it to leave you alone for a day. Deleted automatically 90 days after you last talked or played.
+      If you have not joined through the halo: the Synth remembers nothing about you. It may answer you in the moment, but it stores nothing about you and logs nothing that identifies you. If you tell it "no", it keeps away from you only until the server restarts; that is held in memory, never written to disk.
+      Records kept before this change about people who never joined were deleted on 22 November 2026.
+  - A diagnostic file of technical test reports from the developers' test copies of the halo (an address shortened to its first 10 characters, plus a technical result; a report of a test teleport or a blast includes positions). The published halo does not send these. Deleted automatically after 30 days.
+  - A game event log: what happened in each match (a lobby opened, a player joined or left, pick-ups, traps, rounds) and the settings we changed. A player appears in it only by an address shortened to its first 10 characters, and no player's position is written to it. Deleted automatically after 30 days.
+  - Connection addresses (IP): our web server keeps an access log for this site. Each request leaves one line: the time, the connection address (IP), the kind of client (for example the Decentraland desktop app), the page asked for and the answer. We use it only to find faults, for example why a player could not join a game. Deleted automatically after 14 days. (Short-term, an address is also held in memory to limit how fast one address can send requests; it is dropped when the player leaves.)
+
+YOUR CHOICES
+You can stop at any time by taking the halo off, or by holding 4 for three seconds. To have everything we hold about your address deleted, message "hiddenforces" on Discord with your wallet address; we delete the play record, what the Synth remembers about you, the diagnostic lines, your lines in the game event log and any live record, and tell you what was removed.
+
+CONTACT
+Discord: hiddenforces.
+
+This notice describes how the server behaves today. If that changes, this page changes first.
+`
+
+// v2: the notice for the v2 halo (the Beacon, the emotes, the halo glow). Served once the v2 halo is published; until then PRIVACY_NOTICE (final10) stays.
+export const PRIVACY_NOTICE_V2 = `GHOSTCODE: PRIVACY NOTICE (halo and game server)
+Operator: Hidden Forces. Last updated: 2026-12-11.
+
+What this is: Ghostcode Halo is a Decentraland smart wearable for the game Ghostcode. While it runs, it talks to one game server we run, ghostcode.hiddenforces.net, over HTTPS. It asks two permissions: "Use the Fetch API", and "Trigger avatar emote" (to play the Ghostcode emotes on your own avatar). It does not ask for a signature, move funds, or open links.
+
+WHEN THE HALO SENDS ANYTHING ABOUT YOU
+Putting the halo on does not start the game for you. The halo sends nothing about you until you step into a game or send a signal (below). Until you join, you stay a stock avatar, the halo changes nothing about how you move, and it sends nothing about you: it only asks our server, about once every few seconds, whether a game is open and where its starting Ghostcode fire is. That question carries the halo's version number and nothing that names you (no wallet address, no name, no position). The server counts how many such questions arrive per minute, as a number only, to guess how many halos are running.
+Within 100 m of a game the halo shows you its glowing fire and the countdown, still without sending anything. Stepping into the fire (or into the red portal a game call puts next to you) joins you; only from then on does the halo send what is listed below. If you walk out of the fire before the game starts, you are out again and it stops sending.
+You can leave at any time: hold 4 for three seconds. While you hold it the halo pauses and sends nothing; at three seconds you leave the game, and it sends nothing more until you step into a fire or a portal again. Taking the halo off stops it too. This is read by the halo on your own computer, so our server cannot override it.
+SIGNALS (THE BEACON)
+Keeping this wearable equipped lets other players send you anonymous game signals; take it off to stop.
+Playing the Ghostcode emote (or pressing E) sends your position once so others can see your signal.
+That Beacon carries your position and the halo's version numbers, and nothing that names you (no wallet address, no name). If no signal is open and no game is running, it opens one (a "call"): the server tells every halo the spot for up to 60 seconds, and a halo within 500 m of it shows a flare and a line toward it. If a call is open, your Beacon answers it. For the call only, the server keeps the spots of the people in it in memory, to choose a gathering place (the Ghostcode fire, or open ground near the Synth) and to give each of them their own place there; it forgets them when the call ends, about two minutes at most, and never writes them to disk. With its answer the server gives your halo a random code for that call only; your halo shows it with its next questions, so that only your halo learns your gathering place.
+Answering a call joins you: your halo moves you to your gathering place (you arrive from above, at the Ghostcode fire) and from then on sends what is listed below, like any joined player. You can leave at once by holding 4 for three seconds.
+Standing still outside a game, the halo may play the Ghostcode breathing emote on your avatar. That sends nothing.
+The server gives you a short "lease" (20 seconds at a time) each time it answers one of your reports. The halo's powers only run while a lease is valid and lapse by themselves if the server stops answering or you stand still for five minutes. The server can also tell every halo to switch itself off, and then nothing is drawn and nothing about you is sent.
+
+WHAT LEAVES YOUR COMPUTER
+Up to four times a second after you have joined, while the halo is running and can reach the server, the halo sends:
+  - your wallet address,
+  - your Decentraland display name,
+  - your position in the world (x, y, z) and the position as the scene sees it,
+  - your speed and your current power tier,
+  - the side you are on in the game (hunters or helpers),
+  - game events (for example "placed a plume", "pressed a key", "joined through the call", "blast launched"),
+  - the halo's version numbers (its build id, its protocol version and the version of the settings it holds), so the server can tell which halo you run.
+The published halo sends no diagnostic reports. (Test copies of the halo used by the developers also send short technical test reports; see the diagnostic file below.)
+The server may switch the halo off at any time ("idle"): while idle it sends nothing about you; it only asks, with no personal field, whether to wake up.
+Nothing else: no keystrokes outside the game's own keys, no data about other avatars, no files, no wallet signing.
+
+WHAT THE SYNTH'S COMPUTER SEES
+The Synth is the game's own character: an ordinary Decentraland avatar named "Synth (AI)", run by our software. Its client sees what any avatar nearby sees: other avatars' addresses, names and positions, and public nearby chat. On the computer that runs it, the client's own log holds that for the time it runs; the log is emptied every day and whenever the Synth is restarted, and it is never uploaded. The bridge's logs there hold only counts and the Synth's own position. Our test logs hold only throwaway test accounts.
+
+WHERE IT GOES, AND WHERE IT IS HANDLED
+Only to our server at ghostcode.hiddenforces.net (a rented virtual server). It is not sent to Decentraland and not shared with anyone else, except what the sections below say other players in the same match see. The Synth runs as a Decentraland client on a computer we operate, which talks to the server through a link we run (the "bridge"); that computer therefore also handles what the Synth sees (see above).
+
+WHAT OTHER PLAYERS IN YOUR MATCH SEE
+  - The blast trail: when the game throws you into the sky (the blast), your halo draws a smoke-and-ember trail behind you, and every other joined player's halo draws the same trail behind you while you are in the air, so everyone can see where the others fly. For this the server shares the position (x, y, z) of each airborne joined player with the other joined players, a few times a second. Only positions: no name, no wallet address, no avatar details. It stops as soon as you land, and nothing about the trail is kept beyond the running match.
+  - The blast point: the server notes where a blast was launched (a position, with no name or address) for a few seconds and tells every halo nearby, so the blast can be drawn for everyone. Others see that a blast happened at that place, not who launched it.
+  - Plumes and traps: where you place a plume or a trap is shown to the others in the same match, as a location, without saying who placed it.
+  - The halo glow: so that every halo can draw the glow of the others, the server shares the positions (x, y, z) of joined players, and of the people in an open Beacon call, with every halo, a few times a second. Only positions: no name, no wallet address, no avatar details.
+  - A Beacon call: the spot where the call was sent is shown to halos within 500 m for up to 60 seconds, as a place, without saying who sent it.
+  - Nothing else about you: apart from the glow and the Beacon above, the server does not send other players your address, your name, or your position on the ground.
+
+WHAT IS NOT ABOUT ANY PLAYER
+  - The Glimpse Signal: the tall pale column that appears after each blast shows the position of the Synth (the game's own character), never the position of a player.
+  - The call: when a game is opening and few players are near, the server can send every halo a "call": the position of the starting Ghostcode fire, for a limited time. Halos far from it show a portal to it. A call carries no information about any player. If you join through the call, the halo reports "joined through the call" like any other game event, and the server counts it.
+  - The portals at a round change and at the end of the game are drawn where the Synth stands.
+
+THE REPLAY PORTALS
+At the end of a match two portals stand for ten seconds. Walking into one picks your side for the next game. If you already joined this session and have not left (hold 4 for three seconds), staying near the portals keeps you in the game: there is no second prompt. A wearer who never joined must still step into the Ghostcode fire or a portal to join, and nothing about that wearer is sent before they do. If you walk away, you leave the game.
+
+WHAT THE SERVER SENDS BACK TO YOUR HALO
+Every reply carries the state of the match, so your halo can draw it: the match mode, round, timer and score; your own state (plumes left, boost, trap, tier); the Synth's position; the position and time left of plumes, traps, power-up drops, the Ghostcode fire and the portals; how many players are inside the Ghostcode fire (a number); and, while players are in the air after a blast, their positions for the trail (see above).
+
+WHAT THE SERVER KEEPS, AND FOR HOW LONG
+  - Your live player record (name, position, speed, tier, side): in memory only, while you are in a match. It is gone when you leave the match or when the server restarts. Positions are not stored as a history; the only positions that reach disk are inside the developers' diagnostic reports below.
+  - A small play record kept by address, only if you joined the game: when you last played, which side, how it went. Deleted automatically 90 days after you last played.
+  - What you say to the Synth: the Synth reads the public nearby chat of the Decentraland world when you are within about 60 metres of it (the same public chat anyone nearby can read).
+      If you joined the game through the Ghostcode Halo: it keeps your address and the first line of what you said (up to 120 characters) so it can greet you later, and "no" tells it to leave you alone for a day. Deleted automatically 90 days after you last talked or played.
+      If you have not joined through the halo: the Synth remembers nothing about you. It may answer you in the moment, but it stores nothing about you and logs nothing that identifies you. If you tell it "no", it keeps away from you only until the server restarts; that is held in memory, never written to disk.
+      Records kept before this change about people who never joined were deleted on 22 November 2026.
+  - A diagnostic file of technical test reports from the developers' test copies of the halo (an address shortened to its first 10 characters, plus a technical result; a report of a test teleport or a blast includes positions). The published halo does not send these. Deleted automatically after 30 days.
+  - A game event log: what happened in each match (a lobby opened, a player joined or left, pick-ups, traps, rounds) and the settings we changed. A player appears in it only by an address shortened to its first 10 characters, and no player's position is written to it. Deleted automatically after 30 days.
+  - Connection addresses (IP): our web server keeps an access log for this site. Each request leaves one line: the time, the connection address (IP), the kind of client (for example the Decentraland desktop app), the page asked for and the answer. We use it only to find faults, for example why a player could not join a game. Deleted automatically after 14 days. (Short-term, an address is also held in memory to limit how fast one address can send requests; it is dropped when the player leaves.)
+
+YOUR CHOICES
+You can stop at any time by taking the halo off, or by holding 4 for three seconds. Taking it off also stops signals from reaching you. To have everything we hold about your address deleted, message "hiddenforces" on Discord with your wallet address; we delete the play record, what the Synth remembers about you, the diagnostic lines, your lines in the game event log and any live record, and tell you what was removed.
+
+CONTACT
+Discord: hiddenforces.
+
+This notice describes how the server behaves today. If that changes, this page changes first.
+`
+
+// The notice live from 2026-11-25 to 2026-12-04, before the event log and the access-log correction (kept for the record and a quick rollback)
+export const PRIVACY_NOTICE_2026_12_04 = `GHOSTCODE: PRIVACY NOTICE (halo and game server)
+Operator: Hidden Forces. Last updated: 2026-12-04.
+
+What this is: Ghostcode Halo is a Decentraland smart wearable for the game Ghostcode. While it runs, it talks to one game server we run, ghostcode.hiddenforces.net, over HTTPS. It asks one permission, "Use the Fetch API". It does not ask for a signature, move funds, or open links.
+
+WHEN THE HALO SENDS ANYTHING ABOUT YOU
+Putting the halo on does not start the game for you. Until you join, you stay a stock avatar, the halo changes nothing about how you move, and it sends nothing about you: it only asks our server, about once every few seconds, whether a game is open and where its starting bubble is. That question carries the halo's version number and nothing that names you (no wallet address, no name, no position). The server counts how many such questions arrive per minute, as a number only, to guess how many halos are running.
+You join by standing inside the game's glowing bubble and holding E for about a second and a half. Only from then on does the halo send what is listed below.
+You can stop at any time: hold Ctrl + Shift + E. While you hold it the halo is paused and sends nothing; held for three seconds, it stays off for good until you take the halo off and put it on again. This is read by the halo on your own computer, so our server cannot override it.
+The server gives you a short "lease" (20 seconds at a time) each time it answers one of your reports. The halo's powers only run while a lease is valid and lapse by themselves if the server stops answering or you stand still for five minutes. The server can also tell every halo to switch itself off, and then nothing is drawn and nothing about you is sent.
+
+WHAT LEAVES YOUR COMPUTER
+Up to four times a second after you have joined, while the halo is running and can reach the server, the halo sends:
+  - your wallet address,
+  - your Decentraland display name,
+  - your position in the world (x, y, z) and the position as the scene sees it,
+  - your speed and your current power tier,
+  - the side you are on in the game (hunters or helpers),
+  - game events (for example "placed a plume", "pressed a key", "joined through the call", "blast launched"),
+  - the halo's version numbers (its build id, its protocol version and the version of the settings it holds), so the server can tell which halo you run.
+The published halo sends no diagnostic reports. (Test copies of the halo used by the developers also send short technical test reports; see the diagnostic file below.)
+The server may switch the halo off at any time ("idle"): while idle it sends nothing about you; it only asks, with no personal field, whether to wake up.
+Nothing else: no keystrokes outside the game's own keys, no data about other avatars, no files, no wallet signing.
+
+WHAT THE SYNTH'S COMPUTER SEES
+The Synth is the game's own character: an ordinary Decentraland avatar named "Synth (AI)", run by our software. Its client sees what any avatar nearby sees: other avatars' addresses, names and positions, and public nearby chat. On the computer that runs it, the client's own log holds that for the time it runs; the log is emptied every day and whenever the Synth is restarted, and it is never uploaded. The bridge's logs there hold only counts and the Synth's own position. Our test logs hold only throwaway test accounts.
+
+WHERE IT GOES, AND WHERE IT IS HANDLED
+Only to our server at ghostcode.hiddenforces.net (a rented virtual server). It is not sent to Decentraland and not shared with anyone else, except what the sections below say other players in the same match see. The Synth runs as a Decentraland client on a computer we operate, which talks to the server through a link we run (the "bridge"); that computer therefore also handles what the Synth sees (see above).
+
+WHAT OTHER PLAYERS IN YOUR MATCH SEE
+  - The blast trail: when the game throws you into the sky (the blast), your halo draws a smoke-and-ember trail behind you, and every other joined player's halo draws the same trail behind you while you are in the air, so everyone can see where the others fly. For this the server shares the position (x, y, z) of each airborne joined player with the other joined players, a few times a second. Only positions: no name, no wallet address, no avatar details. It stops as soon as you land, and nothing about the trail is kept beyond the running match.
+  - The blast point: the server notes where a blast was launched (a position, with no name or address) for a few seconds and tells every halo nearby, so the blast can be drawn for everyone. Others see that a blast happened at that place, not who launched it.
+  - Plumes and traps: where you place a plume or a trap is shown to the others in the same match, as a location, without saying who placed it.
+  - Nothing else about you: the server does not send other players your address, your name, or your position on the ground.
+
+WHAT IS NOT ABOUT ANY PLAYER
+  - The Glimpse Signal: the tall pale column that appears after each blast shows the position of the Synth (the game's own character), never the position of a player.
+  - The call: when a game is opening and few players are near, the server can send every halo a "call": the position of the starting bubble, for a limited time. Halos far from the bubble show a portal to it. A call carries no information about any player. If you join through the call, the halo reports "joined through the call" like any other game event, and the server counts it.
+  - The portals at a round change and at the end of the game are drawn where the Synth stands.
+
+THE REPLAY PORTALS
+At the end of a match two portals stand for ten seconds. Walking into one picks your side for the next game. If you already joined this session and have not stopped the halo (Ctrl + Shift + E), staying near the portals keeps you in the game: there is no second prompt. A wearer who never joined must still hold E for a second and a half to join, and nothing about that wearer is sent before they do. If you walk away, you leave the game.
+
+WHAT THE SERVER SENDS BACK TO YOUR HALO
+Every reply carries the state of the match, so your halo can draw it: the match mode, round, timer and score; your own state (plumes left, boost, trap, tier); the Synth's position; the position and time left of plumes, traps, power-up drops, the lobby bubble and the portals; how many players are inside the lobby bubble (a number); and, while players are in the air after a blast, their positions for the trail (see above).
+
+WHAT THE SERVER KEEPS, AND FOR HOW LONG
+  - Your live player record (name, position, speed, tier, side): in memory only, while you are in a match. It is gone when you leave the match or when the server restarts. Positions are not stored as a history; the only positions that reach disk are inside the developers' diagnostic reports below.
+  - A small play record kept by address, only if you joined the game: when you last played, which side, how it went. Deleted automatically 90 days after you last played.
+  - What you say to the Synth: the Synth reads the public nearby chat of the Decentraland world when you are within about 60 metres of it (the same public chat anyone nearby can read).
+      If you joined the game through the Ghostcode Halo: it keeps your address and the first line of what you said (up to 120 characters) so it can greet you later, and "no" tells it to leave you alone for a day. Deleted automatically 90 days after you last talked or played.
+      If you have not joined through the halo: the Synth remembers nothing about you. It may answer you in the moment, but it stores nothing about you and logs nothing that identifies you. If you tell it "no", it keeps away from you only until the server restarts; that is held in memory, never written to disk.
+      Records kept before this change about people who never joined were deleted on 22 November 2026.
+  - A diagnostic file of technical test reports from the developers' test copies of the halo (an address shortened to its first 10 characters, plus a technical result; a report of a test teleport or a blast includes positions). The published halo does not send these. Deleted automatically after 30 days.
+  - A game event log: what happened in each match (a lobby opened, a player joined or left, pick-ups, traps, rounds) and the settings we changed. A player appears in it only by an address shortened to its first 10 characters, and no player's position is written to it. Deleted automatically after 30 days.
+  - Connection addresses (IP): our web server keeps an access log for this site. Each request leaves one line: the time, the connection address (IP), the kind of client (for example the Decentraland desktop app), the page asked for and the answer. We use it only to find faults, for example why a player could not join a game. Deleted automatically after 14 days. (Short-term, an address is also held in memory to limit how fast one address can send requests; it is dropped when the player leaves.)
+
+YOUR CHOICES
+You can stop at any time by taking the halo off, or with Ctrl + Shift + E. To have everything we hold about your address deleted, message "hiddenforces" on Discord with your wallet address; we delete the play record, what the Synth remembers about you, the diagnostic lines, your lines in the game event log and any live record, and tell you what was removed.
+
+CONTACT
+Discord: hiddenforces.
+
+This notice describes how the server behaves today. If that changes, this page changes first.
+`
+
+// The notice live from 2026-11-25 to 2026-12-04, before the event log and the access-log correction (kept for the record and a quick rollback)
+export const PRIVACY_NOTICE_2026_11_25_GHOSTCODE = `GHOSTCODE: PRIVACY NOTICE (halo and game server)
 Operator: Hidden Forces. Last updated: 2026-11-25.
 
 What this is: Ghostcode Halo is a Decentraland smart wearable for the game Ghostcode. While it runs, it talks to one game server we run, ghostcode.hiddenforces.net, over HTTPS. It asks one permission, "Use the Fetch API". It does not ask for a signature, move funds, or open links.
@@ -65,7 +277,7 @@ Discord: hiddenforces.
 This notice describes how the server behaves today. If that changes, this page changes first.
 `
 
-// The notice live on 2026-11-25 before the address moved to ghostcode.hiddenforces.net (Directive AC; kept for the record and a quick rollback)
+// The notice live on 2026-11-25 before the address moved to ghostcode.hiddenforces.net (kept for the record and a quick rollback)
 export const PRIVACY_NOTICE_2026_11_25_EMANATE_ADDRESS = `GHOSTCODE: PRIVACY NOTICE (halo and game server)
 Operator: Hidden Forces. Last updated: 2026-11-25.
 
