@@ -66,9 +66,9 @@ Discord: hiddenforces.
 This notice describes how the server behaves today. If that changes, this page changes first.
 `
 
-// v2 (directive GHOSTCODE-V2-LOCK-AND-EMOTES-KOV §2c): the notice for the v2 halo (the Beacon, the emotes, the halo glow). Served once the v2 halo is published; until then PRIVACY_NOTICE (final10) stays.
+// v2: the notice for the v2 halo (the Beacon, the emotes, the halo glow). Served once the v2 halo is published; until then PRIVACY_NOTICE (final10) stays.
 export const PRIVACY_NOTICE_V2 = `GHOSTCODE: PRIVACY NOTICE (halo and game server)
-Operator: Hidden Forces. Last updated: (the day the v2 halo is published).
+Operator: Hidden Forces. Last updated: 2026-12-11.
 
 What this is: Ghostcode Halo is a Decentraland smart wearable for the game Ghostcode. While it runs, it talks to one game server we run, ghostcode.hiddenforces.net, over HTTPS. It asks two permissions: "Use the Fetch API", and "Trigger avatar emote" (to play the Ghostcode emotes on your own avatar). It does not ask for a signature, move funds, or open links.
 
@@ -142,7 +142,7 @@ Discord: hiddenforces.
 This notice describes how the server behaves today. If that changes, this page changes first.
 `
 
-// The notice live from 2026-11-25 to 2026-12-04, before the event log and the access-log correction (Directive msg-87f45009 B5; kept for the record and a quick rollback)
+// The notice live from 2026-11-25 to 2026-12-04, before the event log and the access-log correction (kept for the record and a quick rollback)
 export const PRIVACY_NOTICE_2026_12_04 = `GHOSTCODE: PRIVACY NOTICE (halo and game server)
 Operator: Hidden Forces. Last updated: 2026-12-04.
 
@@ -210,7 +210,7 @@ Discord: hiddenforces.
 This notice describes how the server behaves today. If that changes, this page changes first.
 `
 
-// The notice live from 2026-11-25 to 2026-12-04, before the event log and the access-log correction (Directive msg-87f45009 B5; kept for the record and a quick rollback)
+// The notice live from 2026-11-25 to 2026-12-04, before the event log and the access-log correction (kept for the record and a quick rollback)
 export const PRIVACY_NOTICE_2026_11_25_GHOSTCODE = `GHOSTCODE: PRIVACY NOTICE (halo and game server)
 Operator: Hidden Forces. Last updated: 2026-11-25.
 
@@ -277,7 +277,7 @@ Discord: hiddenforces.
 This notice describes how the server behaves today. If that changes, this page changes first.
 `
 
-// The notice live on 2026-11-25 before the address moved to ghostcode.hiddenforces.net (Directive AC; kept for the record and a quick rollback)
+// The notice live on 2026-11-25 before the address moved to ghostcode.hiddenforces.net (kept for the record and a quick rollback)
 export const PRIVACY_NOTICE_2026_11_25_EMANATE_ADDRESS = `GHOSTCODE: PRIVACY NOTICE (halo and game server)
 Operator: Hidden Forces. Last updated: 2026-11-25.
 
