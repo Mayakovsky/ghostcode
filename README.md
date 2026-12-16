@@ -13,7 +13,7 @@ The full design is in [`design/gdd.md`](design/gdd.md), written to DCL's Creator
 ## Status
 
 - **The Halo v2** (build `c31-v2-final2`) is uploaded to the collection **Ghostcode Test** as **Ghostcode Halo** and awaiting review by DCL's curators; the approved v1 (`c31-final7`) stays live until then. It is a free giveaway.
-- **Two emotes**, **Ghostcode Beacon** and **Ghostcode Breathe**, are published in the collection **Ghostcode Emotes** and awaiting review.
+- **Two emotes**, **Ghostcode Beacon** and **Ghostcode Breathe**, are published in the collection **Ghostcode Emotes**, approved, and free on the marketplace.
 - **The Synth** runs as a real avatar on **Zone** (DCL's staging copy of the city) and collides with real buildings. It moves to production Genesis City once the Halo is approved.
 - **Test scene for Creator Success:** the World **hiddenforces.dcl.eth** ("Echo City", a town built to approximate a portion of Genesis City) — [play in the browser](https://play.decentraland.org/?NETWORK=mainnet&position=0,0&realm=hiddenforces.dcl.eth), or type `/goto hiddenforces.dcl.eth` in the Decentraland client.
 
@@ -36,7 +36,7 @@ The full design is in [`design/gdd.md`](design/gdd.md), written to DCL's Creator
 | Key | When | What it does |
 |---|---|---|
 | Walk into the Ghostcode fire or a red call portal | not joined | Join the game (no key) |
-| `E` (or the Ghostcode Beacon emote) | no game running, or a call is up | **Beacon**: plays the Ghostcode Beacon emote, opens a Ghostcode fire where you stand (it waits ten seconds for company) and sends a signal. With no call open it calls everyone within 500 m; while someone's call is up it answers it: you join and arrive at the Ghostcode fire from above |
+| `E` | no game running, or a call is up | **Beacon**: plays the Ghostcode Beacon emote (what other players see), opens a Ghostcode fire where you stand (it waits ten seconds for company) and sends a signal. With no call open it calls everyone within 500 m; while someone's call is up it answers it: you join and arrive at the Ghostcode fire from above |
 | `1` (hold 2 s) | joined, match playing | Re-throw: blast yourself again (cooldown) |
 | `2` | in a match | Place a Discharge Trap: anyone who comes within 5 m drops a power level for 10 s (it skips the player who placed it) |
 | `3` | in a match, plumes left | Signal Flare: a plume in the sky where you stand, so others can find the spot |
